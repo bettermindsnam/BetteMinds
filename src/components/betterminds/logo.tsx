@@ -11,7 +11,7 @@
 interface LogoProps {
   size?: "sm" | "md" | "lg";
   showWordmark?: boolean;
-  theme?: "sage" | "terra" | "ink";
+  theme?: "sage" | "terra" | "ink" | "ink-light";
 }
 
 const sizes = {
@@ -24,6 +24,7 @@ const themes = {
   sage: { outer: "bg-sage", dot: "bg-cream", text: "text-sage" },
   terra: { outer: "bg-terra", dot: "bg-cream", text: "text-terra" },
   ink: { outer: "bg-ink", dot: "bg-cream", text: "text-ink" },
+  "ink-light": { outer: "bg-sage", dot: "bg-cream", text: "text-cream" },
 };
 
 export function Logo({ size = "md", showWordmark = true, theme = "sage" }: LogoProps) {

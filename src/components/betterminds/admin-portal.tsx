@@ -44,6 +44,7 @@ import {
   Percent,
   Building2,
   ArrowLeft,
+  LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -1550,7 +1551,7 @@ function AdminSidebar() {
     <aside className="hidden md:flex w-64 lg:w-72 bg-ink flex-col sticky top-0 h-screen z-50">
       {/* Logo */}
       <div className="p-8">
-        <Logo size="md" theme="ink" />
+        <Logo size="md" theme="ink-light" />
         <p className="text-[8px] uppercase tracking-[0.25em] text-cream/30 font-bold mt-2 ml-[52px]">
           Super Admin
         </p>
@@ -1615,6 +1616,22 @@ function AdminSidebar() {
         </button>
       </div>
 
+      {/* Sign Out */}
+      <div className="px-6 mb-2">
+        <button
+          onClick={() => {
+            setActiveRole(null);
+            useAppStore.getState().setPhase("role-select");
+            useAppStore.getState().setOnboardingComplete(false);
+            useAppStore.getState().setAdminView("queue");
+          }}
+          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-cream/30 hover:text-red-400 hover:bg-red-400/5 transition-colors"
+        >
+          <LogOut className="w-4 h-4" strokeWidth={1.5} />
+          <span className="text-[10px] font-bold uppercase tracking-widest">Sign Out</span>
+        </button>
+      </div>
+
       {/* Admin Profile */}
       <div className="p-6 border-t border-cream/10">
         <div className="flex items-center gap-4 p-3 bg-cream/5 rounded-xl">
@@ -1639,7 +1656,7 @@ function AdminMobileHeader() {
   return (
     <header className="md:hidden sticky top-0 z-50 bg-ink px-6 pt-6 pb-4 flex justify-between items-center">
       <div className="flex items-center gap-2">
-        <Logo size="sm" theme="ink" showWordmark={false} />
+        <Logo size="sm" theme="ink-light" showWordmark={false} />
         <div>
           <span className="font-display font-semibold text-lg tracking-tight text-cream">
             Admin

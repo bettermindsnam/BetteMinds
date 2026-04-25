@@ -51,7 +51,7 @@ function SettingRow({ icon: Icon, label, description, children }: SettingRowProp
 }
 
 export function ProfileView() {
-  const { anonymousMode, setAnonymousMode, dataSharing, setDataSharing } =
+  const { anonymousMode, setAnonymousMode, dataSharing, setDataSharing, setActiveRole } =
     useAppStore();
   const [notifications, setNotifications] = useState(true);
   const [sessionReminders, setSessionReminders] = useState(true);
@@ -284,6 +284,12 @@ export function ProfileView() {
         {/* Sign Out */}
         <Button
           variant="ghost"
+          onClick={() => {
+            setActiveRole(null);
+            useAppStore.getState().setPhase("role-select");
+            useAppStore.getState().setOnboardingComplete(false);
+            useAppStore.getState().setActiveView("home");
+          }}
           className="w-full text-destructive/60 hover:text-destructive hover:bg-destructive/5 py-4 text-sm font-medium gap-2 mt-2"
         >
           <LogOut className="w-4 h-4" strokeWidth={1.5} />

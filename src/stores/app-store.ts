@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type ViewId = "home" | "explore" | "sessions" | "profile" | "patients" | "schedule" | "notes" | "queue" | "therapists" | "financials" | "system" | "settings" | "earnings";
+export type ViewId = "home" | "explore" | "sessions" | "profile" | "support" | "patients" | "schedule" | "notes" | "queue" | "therapists" | "financials" | "system" | "settings" | "earnings";
 
 export type UserRole = "client" | "therapist" | "superadmin" | null;
 
@@ -22,10 +22,10 @@ interface AppState {
   setOnboardingComplete: (complete: boolean) => void;
 
   // Client onboarding data
-  clientConcern: string;
-  setClientConcern: (concern: string) => void;
-  clientLanguage: string;
-  setClientLanguage: (lang: string) => void;
+  clientConcerns: string[];
+  setClientConcerns: (concerns: string[]) => void;
+  clientLanguages: string[];
+  setClientLanguages: (langs: string[]) => void;
 
   // Therapist onboarding data
   therapistHpcna: string;
@@ -89,10 +89,10 @@ export const useAppStore = create<AppState>((set) => ({
   onboardingComplete: false,
   setOnboardingComplete: (complete) => set({ onboardingComplete: complete }),
 
-  clientConcern: "",
-  setClientConcern: (concern) => set({ clientConcern: concern }),
-  clientLanguage: "",
-  setClientLanguage: (lang) => set({ clientLanguage: lang }),
+  clientConcerns: [],
+  setClientConcerns: (concerns) => set({ clientConcerns: concerns }),
+  clientLanguages: [],
+  setClientLanguages: (langs) => set({ clientLanguages: langs }),
 
   therapistHpcna: "",
   setTherapistHpcna: (num) => set({ therapistHpcna: num }),

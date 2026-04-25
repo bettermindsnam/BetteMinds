@@ -29,8 +29,10 @@ model User {
   marketingEmails Boolean  @default(false)
   // Onboarding state
   onboardingComplete Boolean @default(false)
-  preferredLanguage  String? @default("en")
-  primaryConcern     String? // client: anxiety, depression, etc.
+  // Multi-language support (comma-separated: "en,os,af")
+  preferredLanguages String? @default("en")
+  // Multi-concern support (comma-separated: "anxiety,depression,relationships")
+  concerns           String? // client: anxiety, depression, etc.
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

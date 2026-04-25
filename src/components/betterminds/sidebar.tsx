@@ -9,6 +9,8 @@ import {
   User,
   ArrowLeft,
   MessageCircle,
+  Phone,
+  LogOut,
 } from "lucide-react";
 import { getEmergencyWhatsAppUrl } from "@/lib/emergency";
 
@@ -24,6 +26,7 @@ const clientNavItems: NavItem[] = [
   { id: "explore", label: "Find Care", mobileLabel: "Find", icon: Search },
   { id: "sessions", label: "My Care Plan", mobileLabel: "Care Plan", icon: Calendar },
   { id: "profile", label: "Account Settings", mobileLabel: "Settings", icon: User },
+  { id: "support", label: "Support", mobileLabel: "Support", icon: Phone },
 ];
 
 export function ClientSidebar() {
@@ -85,6 +88,22 @@ export function ClientSidebar() {
         >
           <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
           <span className="text-[10px] font-bold uppercase tracking-widest">Switch Portal</span>
+        </button>
+      </div>
+
+      {/* Sign Out */}
+      <div className="px-6 mb-2">
+        <button
+          onClick={() => {
+            setActiveRole(null);
+            useAppStore.getState().setPhase("role-select");
+            useAppStore.getState().setOnboardingComplete(false);
+            useAppStore.getState().setActiveView("home");
+          }}
+          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-destructive/60 hover:text-destructive hover:bg-destructive/5 transition-colors"
+        >
+          <LogOut className="w-4 h-4" strokeWidth={1.5} />
+          <span className="text-[10px] font-bold uppercase tracking-widest">Sign Out</span>
         </button>
       </div>
 

@@ -151,18 +151,40 @@ function RoleSelection() {
 function ClientOnboarding() {
   const {
     onboardingStep, setOnboardingStep, setPhase, setOnboardingComplete,
-    clientConcern, setClientConcern, clientLanguage, setClientLanguage,
+    clientConcerns, setClientConcerns, clientLanguages, setClientLanguages,
   } = useAppStore();
-  const [selectedConcern, setSelectedConcern] = useState(clientConcern);
-  const [selectedLang, setSelectedLang] = useState(clientLanguage);
+  const [selectedConcerns, setSelectedConcerns] = useState<string[]>(clientConcerns);
+  const [selectedLangs, setSelectedLangs] = useState<string[]>(clientLanguages);
+
+  const toggleConcern = (id: string) => {
+    setSelectedConcerns((prev) =>
+      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
+    );
+  };
+
+  const toggleLang = (id: string) => {
+    setSelectedLangs((prev) =>
+      prev.includes(id) ? prev.filter((l) => l !== id) : [...prev, id]
+    );
+  };
 
   const concerns = [
     { id: "anxiety", label: "Anxiety" },
+    { id: "depression", label: "Depression" },
     { id: "relationships", label: "Relationships" },
-    { id: "personal-growth", label: "Personal Growth" },
     { id: "grief", label: "Grief & Loss" },
     { id: "burnout", label: "Work Burnout" },
-    { id: "depression", label: "Depression" },
+    { id: "personal-growth", label: "Personal Growth" },
+    { id: "trauma", label: "Trauma" },
+    { id: "self-esteem", label: "Self-Esteem" },
+    { id: "addiction", label: "Addiction" },
+    { id: "family-issues", label: "Family Issues" },
+    { id: "academic-stress", label: "Academic Stress" },
+    { id: "identity-sexuality", label: "Identity & Sexuality" },
+    { id: "chronic-illness", label: "Chronic Illness Support" },
+    { id: "ptsd", label: "PTSD" },
+    { id: "anger-management", label: "Anger Management" },
+    { id: "sleep-issues", label: "Sleep Issues" },
   ];
 
   const languages = [
@@ -170,6 +192,12 @@ function ClientOnboarding() {
     { id: "os", label: "Oshiwambo", greeting: "Oshili" },
     { id: "af", label: "Afrikaans", greeting: "Welkom" },
     { id: "her", label: "Otjiherero", greeting: "Tjike" },
+    { id: "kav", label: "Rukavango", greeting: "Uzurumwe" },
+    { id: "kw", label: "Rukwangali", greeting: "Murumbe" },
+    { id: "loz", label: "Silozi", greeting: "Muhau" },
+    { id: "nam", label: "Damara/Nama", greeting: "\u01C0G\u0101i" },
+    { id: "ts", label: "Setswana", greeting: "O amogelesege" },
+    { id: "de", label: "German", greeting: "Willkommen" },
   ];
 
   const handleBack = () => {
@@ -192,18 +220,18 @@ function ClientOnboarding() {
             className="flex flex-col items-center max-w-md w-full text-center"
           >
             <h2 className="font-display text-4xl font-semibold mb-6">
-              How can we <TerraUnderline>help?</TerraUnderline>
+              What <TerraUnderline>matters</TerraUnderline> most?
             </h2>
-            <p className="text-ink/50 font-light mb-10">
-              Choose what matters most right now. You can change this later.
+            <p className="text-ink/50 font-light mb-2">
+              Select all that apply. You can change this later.
             </p>
-            <div className="grid grid-cols-2 gap-3 w-full">
+            <div className="grid grid-cols-2 gap-3 w-full mt-6">
               {concerns.map((c) => (
                 <button
                   key={c.id}
-                  onClick={() => setSelectedConcern(c.id)}
+                  onClick={() => toggleConcern(c.id)}
                   className={`p-4 rounded-2xl border text-sm font-light transition-all ${
-                    selectedConcern === c.id
+                    selectedConcerns.includes(c.id)
                       ? "bg-sage/10 border-sage/30 text-sage font-medium"
                       : "bg-white border-sage/10 text-ink/60 hover:border-sage/20"
                   }`}
@@ -214,10 +242,10 @@ function ClientOnboarding() {
             </div>
             <Button
               onClick={() => {
-                setClientConcern(selectedConcern);
+                setClientConcerns(selectedConcerns);
                 setOnboardingStep(3);
               }}
-              disabled={!selectedConcern}
+              disabled={selectedConcerns.length === 0}
               className="w-full bg-sage hover:bg-sage-dark text-cream py-4 rounded-full font-medium mt-8 disabled:opacity-40"
             >
               Continue
@@ -236,19 +264,19 @@ function ClientOnboarding() {
             className="flex flex-col items-center max-w-md w-full text-center"
           >
             <h2 className="font-display text-4xl font-semibold mb-6">
-              {languages.find((l) => l.id === (selectedLang || "en"))?.greeting || "Welcome"},{" "}
+              {languages.find((l) => l.id === (selectedLangs[0] || "en"))?.greeting || "Welcome"},{" "}
               <TerraUnderline>John.</TerraUnderline>
             </h2>
-            <p className="text-ink/50 font-light mb-10">
-              In which language would you prefer to express yourself?
+            <p className="text-ink/50 font-light mb-2">
+              Select all languages you&apos;re comfortable with.
             </p>
-            <div className="grid grid-cols-2 gap-4 w-full">
+            <div className="grid grid-cols-2 gap-4 w-full mt-6">
               {languages.map((l) => (
                 <button
                   key={l.id}
-                  onClick={() => setSelectedLang(l.id)}
+                  onClick={() => toggleLang(l.id)}
                   className={`p-4 rounded-2xl border text-sm transition-all flex items-center gap-3 ${
-                    selectedLang === l.id
+                    selectedLangs.includes(l.id)
                       ? "bg-sage/10 border-sage/30 text-sage font-medium"
                       : "bg-white border-sage/10 text-ink/60 hover:border-sage/20 font-light"
                   }`}
@@ -260,10 +288,10 @@ function ClientOnboarding() {
             </div>
             <Button
               onClick={() => {
-                setClientLanguage(selectedLang);
+                setClientLanguages(selectedLangs);
                 setOnboardingStep(4);
               }}
-              disabled={!selectedLang}
+              disabled={selectedLangs.length === 0}
               className="w-full bg-sage hover:bg-sage-dark text-cream py-4 rounded-full font-medium mt-8 disabled:opacity-40"
             >
               Continue

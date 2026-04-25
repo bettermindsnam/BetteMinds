@@ -7,6 +7,7 @@ import { HomeView } from "@/components/betterminds/home-view";
 import { ExploreView } from "@/components/betterminds/explore-view";
 import { SessionsView } from "@/components/betterminds/sessions-view";
 import { ProfileView } from "@/components/betterminds/profile-view";
+import { EmergencyView } from "@/components/betterminds/emergency-view";
 import TherapistPortal from "@/components/betterminds/therapist-portal";
 import AdminPortal from "@/components/betterminds/admin-portal";
 import { AnimatePresence, motion } from "framer-motion";
@@ -62,6 +63,7 @@ function ClientPortal() {
               {activeView === "explore" && <ExploreView />}
               {activeView === "sessions" && <SessionsView />}
               {activeView === "profile" && <ProfileView />}
+              {activeView === "support" && <EmergencyView />}
             </motion.div>
           </AnimatePresence>
         </div>
