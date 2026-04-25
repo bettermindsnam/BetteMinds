@@ -3,6 +3,7 @@
 import { useAppStore, type ViewId } from "@/stores/app-store";
 import { patients, sessions, type Patient } from "@/components/betterminds/data";
 import { getEmergencyWhatsAppUrl } from "@/lib/emergency";
+import { Logo } from "@/components/betterminds/logo";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Users,
@@ -75,19 +76,10 @@ function TherapistSidebar() {
     <aside className="hidden md:flex w-64 lg:w-72 bg-white border-r border-terra/5 flex-col sticky top-0 h-screen z-50">
       {/* Logo */}
       <div className="p-8">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-terra rounded-full flex items-center justify-center">
-            <div className="w-3 h-3 bg-cream rounded-full" />
-          </div>
-          <div>
-            <span className="font-display font-semibold text-2xl tracking-tight text-terra">
-              BetterMinds
-            </span>
-            <p className="text-[8px] uppercase tracking-[0.2em] text-terra/50 font-bold mt-0.5">
-              Therapist Workspace
-            </p>
-          </div>
-        </div>
+        <Logo size="md" theme="terra" />
+        <p className="text-[8px] uppercase tracking-[0.2em] text-terra/50 font-bold mt-2 ml-[52px]">
+          Therapist Workspace
+        </p>
       </div>
 
       {/* Navigation */}
@@ -155,14 +147,7 @@ function TherapistMobileHeader() {
 
   return (
     <header className="md:hidden sticky top-0 z-50 bg-cream/80 backdrop-blur-md px-6 pt-6 pb-4 flex justify-between items-center border-b border-terra/5">
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 bg-terra rounded-full flex items-center justify-center">
-          <div className="w-2 h-2 bg-cream rounded-full" />
-        </div>
-        <span className="font-display font-semibold text-xl tracking-tight text-terra">
-          BetterMinds
-        </span>
-      </div>
+      <Logo size="sm" theme="terra" />
       <button
         onClick={() => setTherapistView("profile")}
         className="w-9 h-9 rounded-full bg-white border border-terra/10 flex items-center justify-center overflow-hidden font-display text-xs text-terra font-bold"

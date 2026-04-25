@@ -1,6 +1,7 @@
 "use client";
 
-import { useAppStore, type UserRole } from "@/stores/app-store";
+import { useAppStore } from "@/stores/app-store";
+import { OnboardingFlow } from "@/components/betterminds/onboarding";
 import { ClientSidebar, ClientMobileHeader, ClientMobileTabBar } from "@/components/betterminds/sidebar";
 import { HomeView } from "@/components/betterminds/home-view";
 import { ExploreView } from "@/components/betterminds/explore-view";
@@ -9,138 +10,10 @@ import { ProfileView } from "@/components/betterminds/profile-view";
 import TherapistPortal from "@/components/betterminds/therapist-portal";
 import AdminPortal from "@/components/betterminds/admin-portal";
 import { AnimatePresence, motion } from "framer-motion";
-import { Shield, Heart, Eye, ArrowRight, MessageCircle, Lock } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import { getEmergencyWhatsAppUrl } from "@/lib/emergency";
 
-// ─── Role Selection Landing ───
-function RoleSelection() {
-  const { setActiveRole } = useAppStore();
-
-  const roles: {
-    role: UserRole;
-    title: string;
-    subtitle: string;
-    description: string;
-    icon: React.ElementType;
-    color: string;
-    bgHover: string;
-    borderColor: string;
-    badge: string;
-  }[] = [
-    {
-      role: "client",
-      title: "Client",
-      subtitle: "Sage Theme",
-      description: "Safety & Calm. Easy access to care, appointments, and daily check-ins.",
-      icon: Heart,
-      color: "text-sage",
-      bgHover: "hover:bg-sage/5",
-      borderColor: "border-sage/10 hover:border-sage/30",
-      badge: "Your space to heal",
-    },
-    {
-      role: "therapist",
-      title: "Therapist",
-      subtitle: "Terra Theme",
-      description: "Warmth & Focus. Patient management, clinical notes, and consulting tools.",
-      icon: Eye,
-      color: "text-terra",
-      bgHover: "hover:bg-terra/5",
-      borderColor: "border-terra/10 hover:border-terra/30",
-      badge: "Your workspace",
-    },
-    {
-      role: "superadmin",
-      title: "Super Admin",
-      subtitle: "Ink Theme",
-      description: "Authority & Oversight. License verification, system health, and compliance.",
-      icon: Shield,
-      color: "text-ink",
-      bgHover: "hover:bg-ink/5",
-      borderColor: "border-ink/10 hover:border-ink/30",
-      badge: "The engine room",
-    },
-  ];
-
-  return (
-    <div className="min-h-screen bg-cream flex flex-col items-center justify-center px-6 py-12">
-      {/* Logo */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="text-center mb-16"
-      >
-        <div className="w-16 h-16 bg-sage rounded-full flex items-center justify-center mx-auto mb-6">
-          <div className="w-5 h-5 bg-cream rounded-full" />
-        </div>
-        <h1 className="font-display text-4xl md:text-5xl font-semibold text-sage tracking-tight">
-          BetterMinds
-        </h1>
-        <p className="text-ink/40 mt-3 font-light text-lg">
-          Mental Health Namibia
-        </p>
-        <p className="text-[10px] uppercase tracking-[0.2em] text-ink/20 font-bold mt-2">
-          Choose your portal to continue
-        </p>
-      </motion.div>
-
-      {/* Role Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl w-full">
-        {roles.map((r, i) => (
-          <motion.button
-            key={r.role}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 + i * 0.1, duration: 0.5 }}
-            onClick={() => setActiveRole(r.role)}
-            className={`bg-white p-8 rounded-2xl border-2 ${r.borderColor} ${r.bgHover} transition-all text-left group flex flex-col justify-between min-h-[280px]`}
-          >
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <r.icon className={`w-8 h-8 ${r.color}`} />
-                <ArrowRight className={`w-5 h-5 ${r.color} opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all`} />
-              </div>
-              <h3 className={`font-display text-2xl font-semibold ${r.color}`}>
-                {r.title}
-              </h3>
-              <p className="text-[10px] uppercase tracking-widest text-ink/30 font-bold mt-1">
-                {r.subtitle}
-              </p>
-              <p className="text-sm text-ink/50 font-light mt-4 leading-relaxed">
-                {r.description}
-              </p>
-            </div>
-            <div className="mt-6">
-              <span className={`text-[9px] uppercase tracking-widest font-bold ${r.color} opacity-60`}>
-                {r.badge}
-              </span>
-            </div>
-          </motion.button>
-        ))}
-      </div>
-
-      {/* Footer Legal */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8, duration: 0.5 }}
-        className="mt-16 text-center space-y-3"
-      >
-        <div className="flex items-center justify-center gap-2 text-ink/20">
-          <Lock className="w-3 h-3" />
-          <span className="text-[9px] uppercase tracking-widest font-bold">
-            Data governed by the Namibia Data Protection Act 2020
-          </span>
-        </div>
-        <p className="text-[10px] text-ink/15 font-bold uppercase tracking-widest">
-          © 2026 BetterMinds Namibia • Cypmur Investments CC
-        </p>
-      </motion.div>
-    </div>
-  );
-}
-
-// ─── Client Portal Wrapper ───
+// ─── Client Portal ───
 function ClientPortal() {
   const { activeView } = useAppStore();
 
@@ -165,12 +38,12 @@ function ClientPortal() {
             </span>
             <div className="w-px h-4 bg-ink/10" />
             <a
-              href="https://wa.me/264853411522?text=🆘%20*BetterMinds%20Emergency%20Support*%0A%0AI%20need%20immediate%20help."
+              href={getEmergencyWhatsAppUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sage font-medium text-xs flex items-center gap-1 hover:underline"
+              className="text-sage font-medium text-xs flex items-center gap-1.5 hover:underline"
             >
-              <MessageCircle className="w-3 h-3" />
+              <MessageCircle className="w-3.5 h-3.5" />
               Emergency Support
             </a>
           </div>
@@ -195,7 +68,7 @@ function ClientPortal() {
 
         <footer className="hidden md:flex items-center justify-between px-12 py-8 border-t border-sage/5 mt-auto">
           <p className="text-[10px] uppercase tracking-widest font-bold text-ink/20">
-            © 2026 BetterMinds Namibia • Cypmur Investments CC
+            © 2026 BetterMinds Namibia • Designed by GemsWeb Digital
           </p>
           <div className="flex gap-8 text-[10px] uppercase tracking-widest font-bold text-ink/30">
             <a href="#" className="hover:text-sage transition-colors">
@@ -214,23 +87,28 @@ function ClientPortal() {
 
 // ─── Main Page ───
 export default function Home() {
-  const { activeRole } = useAppStore();
+  const { phase, onboardingComplete } = useAppStore();
 
-  if (!activeRole) {
-    return <RoleSelection />;
+  // Show onboarding if not complete
+  if (!onboardingComplete) {
+    return <OnboardingFlow />;
   }
 
-  if (activeRole === "client") {
-    return <ClientPortal />;
+  // Show portal based on phase
+  if (phase === "portal" || onboardingComplete) {
+    const { activeRole } = useAppStore.getState();
+
+    if (activeRole === "client") {
+      return <ClientPortal />;
+    }
+    if (activeRole === "therapist") {
+      return <TherapistPortal />;
+    }
+    if (activeRole === "superadmin") {
+      return <AdminPortal />;
+    }
   }
 
-  if (activeRole === "therapist") {
-    return <TherapistPortal />;
-  }
-
-  if (activeRole === "superadmin") {
-    return <AdminPortal />;
-  }
-
-  return null;
+  // Fallback to onboarding
+  return <OnboardingFlow />;
 }

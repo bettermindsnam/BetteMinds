@@ -1,12 +1,12 @@
 "use client";
 
 import { useAppStore, type ViewId } from "@/stores/app-store";
+import { Logo } from "./logo";
 import {
   Home,
   Search,
   Calendar,
   User,
-  Phone,
   ArrowLeft,
   MessageCircle,
 } from "lucide-react";
@@ -33,14 +33,7 @@ export function ClientSidebar() {
     <aside className="hidden md:flex w-64 lg:w-72 bg-white border-r border-sage/5 flex-col sticky top-0 h-screen z-50">
       {/* Logo */}
       <div className="p-8">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-sage rounded-full flex items-center justify-center">
-            <div className="w-3 h-3 bg-cream rounded-full" />
-          </div>
-          <span className="font-display font-semibold text-2xl tracking-tight text-sage">
-            BetterMinds
-          </span>
-        </div>
+        <Logo size="md" theme="sage" />
       </div>
 
       {/* Navigation */}
@@ -59,6 +52,7 @@ export function ClientSidebar() {
             >
               <item.icon
                 className={`w-5 h-5 ${isActive ? "text-sage" : "opacity-60"}`}
+                strokeWidth={1.5}
               />
               <span className="font-medium text-sm">{item.label}</span>
             </button>
@@ -74,18 +68,22 @@ export function ClientSidebar() {
           rel="noopener noreferrer"
           className="w-full flex items-center gap-3 px-4 py-3 rounded-full bg-green-50 text-green-700 hover:bg-green-100 transition-colors"
         >
-          <MessageCircle className="w-4 h-4" />
+          <MessageCircle className="w-4 h-4" strokeWidth={1.5} />
           <span className="text-xs font-medium">Emergency WhatsApp</span>
         </a>
       </div>
 
-      {/* Switch Role */}
+      {/* Switch Portal */}
       <div className="px-6 mb-2">
         <button
-          onClick={() => setActiveRole(null)}
+          onClick={() => {
+            setActiveRole(null);
+            useAppStore.getState().setPhase("role-select");
+            useAppStore.getState().setOnboardingComplete(false);
+          }}
           className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-ink/30 hover:text-ink/50 hover:bg-sage/3 transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
           <span className="text-[10px] font-bold uppercase tracking-widest">Switch Portal</span>
         </button>
       </div>
@@ -109,18 +107,11 @@ export function ClientSidebar() {
 }
 
 export function ClientMobileHeader() {
-  const { setActiveView, setActiveRole } = useAppStore();
+  const { setActiveView } = useAppStore();
 
   return (
     <header className="md:hidden sticky top-0 z-50 bg-cream/80 backdrop-blur-md px-6 pt-6 pb-4 flex justify-between items-center border-b border-sage/5">
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 bg-sage rounded-full flex items-center justify-center">
-          <div className="w-2 h-2 bg-cream rounded-full" />
-        </div>
-        <span className="font-display font-semibold text-xl tracking-tight text-sage">
-          BetterMinds
-        </span>
-      </div>
+      <Logo size="sm" theme="sage" />
       <div className="flex items-center gap-2">
         <a
           href={getEmergencyWhatsAppUrl()}
@@ -128,7 +119,7 @@ export function ClientMobileHeader() {
           rel="noopener noreferrer"
           className="w-9 h-9 rounded-full bg-green-50 flex items-center justify-center"
         >
-          <MessageCircle className="w-4 h-4 text-green-600" />
+          <MessageCircle className="w-4 h-4 text-green-600" strokeWidth={1.5} />
         </a>
         <button
           onClick={() => setActiveView("profile")}
@@ -157,7 +148,7 @@ export function ClientMobileTabBar() {
                 isActive ? "text-sage" : "text-ink/20"
               }`}
             >
-              <item.icon className="w-6 h-6" />
+              <item.icon className="w-6 h-6" strokeWidth={1.5} />
               <span className="text-[9px] font-bold uppercase tracking-widest">
                 {item.mobileLabel}
               </span>

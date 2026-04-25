@@ -6,7 +6,6 @@ Agent: Main Agent
 Task: Build BetterMinds Mental Health Namibia - Initial Application
 
 Work Log:
-- Analyzed existing Next.js 16 project structure
 - Set up custom theme: sage (#466838), cream (#faf5e9), terra (#a05f3c), ink (#1a1a17)
 - Configured Fraunces + Jost Google Fonts
 - Built Client Portal with 4 views: Dashboard, Explore, Sessions, Profile
@@ -16,8 +15,6 @@ Work Log:
 
 Stage Summary:
 - Client-only portal functional at localhost:3000
-- Database seeded with therapists and demo user
-- API routes created
 
 ---
 Task ID: 2
@@ -25,43 +22,58 @@ Agent: Main Agent
 Task: Build BetterMinds Tri-Portal Architecture
 
 Work Log:
-- Updated Prisma schema with tri-portal models: User, Profile, TherapistProfile, Session, VerificationQueue, DailyCheckin
-- Built role-selection landing page with 3 portal cards (Client/Therapist/SuperAdmin)
-- Built Client Portal (Sage theme) - refined with:
-  - "My Care Plan" voice instead of "My Schedule"
-  - "Find Care" instead of "Explore Professionals"
-  - WhatsApp emergency redirect to +264853411522
-  - All buttons rounded-full (pill), all containers rounded-2xl (panel)
-  - "Switch Portal" button in sidebar
-- Built Therapist Workspace (Terra theme) with:
-  - Consulting List with patient management
-  - Daily Schedule with appointment timeline
-  - Clinical Notes with patient selector and save confirmation
-  - Verification Status with HPCNA badge
-  - Dark terra sidebar, warm professional feel
-- Built Super Admin Console (Ink theme) with:
-  - Verification Queue ("The Queue") with approve/reject workflow
-  - Therapists Overview with search and filter
-  - System Health with metrics and service status
-  - Settings with data retention policy
-  - Dark ink sidebar (#1a1a17), authoritative technical feel
-- Added CSS theme variables for each portal: [data-theme="client"], [data-theme="therapist"], [data-theme="superadmin"]
-- Created emergency.ts utility for WhatsApp integration (+264853411522)
-- Updated API routes: /api/therapists, /api/sessions, /api/checkin, /api/verification
-- Seeded database with 6 therapists, 2 pending verification queue items, demo sessions
-- All portals tested and verified with agent-browser - zero errors
+- Updated Prisma schema with tri-portal models
+- Built role-selection landing page with 3 portal cards
+- Built Client Portal (Sage theme) with WhatsApp emergency
+- Built Therapist Workspace (Terra theme) with patient management
+- Built Super Admin Console (Ink theme) with verification queue
+- Added CSS theme variables for each portal
+- Seeded database with 6 therapists, 2 pending verifications
 
 Stage Summary:
 - Full tri-portal application functional
-- Role selection landing → Client/Therapist/Admin portals
 - Each portal has its own theme color, navigation, and voice
-- WhatsApp emergency support integrated across all portals
-- Database supports User → Profile → TherapistProfile flow
-- Verification queue for HPCNA license approval
-- All legal references use "Namibia Data Protection Act 2020"
+
+---
+Task ID: 3
+Agent: Main Agent
+Task: Brand System Compliance + Onboarding Flows
+
+Work Log:
+- Removed all AI-generated images (betterminds-logo.png, betterminds-hero.png)
+- Created brand-compliant Logo component (CSS-based: sage circle + cream inner dot)
+- Created SVG favicon (/public/favicon.svg) matching brand mark
+- Updated layout.tsx with Jost weight 700, favicon.svg reference
+- Built complete onboarding flow with 3 distinct paths:
+  - Client (Sage): Role Select → Concern → Language → Safety → Ready (5 steps)
+  - Therapist (Terra): Role Select → HPCNA Credentials → Portrait Upload → Draft Review (4 steps)
+  - Admin (Ink): Role Select → System Auth → Admin Pulse (3 steps)
+- Applied brand system rules:
+  - rounded-full for pills/CTAs
+  - rounded-2xl for cards/panels
+  - rounded for forms/inputs
+  - strokeWidth={1.5} on all Lucide icons
+  - Plain, unhurried, honest voice throughout
+  - "Namibia Data Protection Act 2020" (never GDPR/HIPAA)
+  - Terra never as large background (underline, not paragraph)
+  - No stock photos - initials monograms instead
+  - Footer: "Designed by GemsWeb Digital"
+- Updated Zustand store with onboarding state (phase, steps, concern, language, HPCNA, rate)
+- Updated all 3 portal sidebars to use Logo component
+- Replaced hero image card with Emergency WhatsApp card in client dashboard
+- Fixed therapist step counter (was "of 5", now "of 4")
+- Tested all 3 onboarding flows with agent-browser - all pass, zero errors
+- Lint clean
+
+Stage Summary:
+- Full brand-compliant onboarding → portal flow working
+- All AI-generated images removed, using CSS brand mark
+- Brand voice applied: "Find Care", "My Care Plan", "Chatting with Dr. Shikongo"
+- Step counters accurate for all 3 roles
+- Emergency WhatsApp (+264853411522) present in all portals
 
 Unresolved issues:
 - Privacy Policy and Terms of Service links are placeholder href="#"
 - Therapist and Admin portals use hardcoded mock data (should connect to API)
 - No authentication system yet
-- Mobile bottom nav for Therapist/Admin portals could be enhanced
+- No "back" button during onboarding steps

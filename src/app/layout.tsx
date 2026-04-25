@@ -14,14 +14,14 @@ const fraunces = Fraunces({
 const jost = Jost({
   variable: "--font-jost",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "BetterMinds | Mental Health Namibia",
   description:
-    "Your trusted platform for mental health support in Namibia. Connect with HPCNA-verified professionals for secure therapy sessions.",
+    "Your trusted platform for mental health support in Namibia. Connect with HPCNA-verified professionals.",
   keywords: [
     "BetterMinds",
     "Mental Health",
@@ -34,12 +34,12 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "BetterMinds Namibia" }],
   icons: {
-    icon: "/betterminds-logo.png",
+    icon: "/favicon.svg",
   },
   openGraph: {
     title: "BetterMinds | Mental Health Namibia",
     description:
-      "Your trusted platform for mental health support in Namibia. Connect with HPCNA-verified professionals.",
+      "Your trusted platform for mental health support in Namibia.",
     siteName: "BetterMinds",
     type: "website",
   },

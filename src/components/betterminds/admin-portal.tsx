@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { useAppStore, type ViewId } from "@/stores/app-store";
 import { verificationQueue, therapists, type VerificationItem } from "@/components/betterminds/data";
+import { Logo } from "@/components/betterminds/logo";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ShieldCheck,
@@ -1006,19 +1007,10 @@ function AdminSidebar() {
     <aside className="hidden md:flex w-64 lg:w-72 bg-ink flex-col sticky top-0 h-screen z-50">
       {/* Logo */}
       <div className="p-8">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-cream rounded-full flex items-center justify-center">
-            <div className="w-3 h-3 bg-ink rounded-full" />
-          </div>
-          <div>
-            <span className="font-display font-semibold text-2xl tracking-tight text-cream">
-              BetterMinds
-            </span>
-            <p className="text-[8px] uppercase tracking-[0.25em] text-cream/30 font-bold mt-0.5">
-              Super Admin
-            </p>
-          </div>
-        </div>
+        <Logo size="md" theme="ink" />
+        <p className="text-[8px] uppercase tracking-[0.25em] text-cream/30 font-bold mt-2 ml-[52px]">
+          Super Admin
+        </p>
       </div>
 
       {/* Navigation */}
@@ -1089,9 +1081,7 @@ function AdminMobileHeader() {
   return (
     <header className="md:hidden sticky top-0 z-50 bg-ink px-6 pt-6 pb-4 flex justify-between items-center">
       <div className="flex items-center gap-2">
-        <div className="w-8 h-8 bg-cream rounded-full flex items-center justify-center">
-          <div className="w-2 h-2 bg-ink rounded-full" />
-        </div>
+        <Logo size="sm" theme="ink" showWordmark={false} />
         <div>
           <span className="font-display font-semibold text-lg tracking-tight text-cream">
             Admin

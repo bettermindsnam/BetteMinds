@@ -4,7 +4,6 @@ import { useAppStore } from "@/stores/app-store";
 import { sessions } from "./data";
 import { motion } from "framer-motion";
 import {
-  Home,
   Video,
   Clock,
   ShieldCheck,
@@ -14,18 +13,20 @@ import {
   Heart,
   Brain,
   Sun,
+  MapPin,
+  MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import Image from "next/image";
 import { useState } from "react";
+import { getEmergencyWhatsAppUrl } from "@/lib/emergency";
 
 const moodOptions = [
-  { emoji: "😊", label: "Good", color: "bg-sage/10 text-sage" },
-  { emoji: "😌", label: "Calm", color: "bg-sage/10 text-sage" },
-  { emoji: "😐", label: "Okay", color: "bg-terra/10 text-terra" },
-  { emoji: "😔", label: "Low", color: "bg-terra/10 text-terra" },
-  { emoji: "😰", label: "Anxious", color: "bg-destructive/10 text-destructive" },
+  { emoji: "😊", label: "Good" },
+  { emoji: "😌", label: "Calm" },
+  { emoji: "😐", label: "Okay" },
+  { emoji: "😔", label: "Low" },
+  { emoji: "😰", label: "Anxious" },
 ];
 
 const wellnessTips = [
@@ -37,7 +38,7 @@ const wellnessTips = [
   {
     icon: Heart,
     title: "Self-Compassion",
-    description: "Remember: it's okay to not be okay. You're taking steps by being here.",
+    description: "It's okay to not be okay. You're taking steps by being here.",
   },
   {
     icon: Sun,
@@ -79,20 +80,20 @@ export function HomeView() {
         {/* Left: Main Focus */}
         <div className="lg:col-span-8 space-y-6">
           {/* Today's Appointment Card */}
-          <div className="bg-white rounded-3xl p-6 md:p-10 border border-sage/5 shadow-sm overflow-hidden relative">
-            {/* Background decoration */}
+          <div className="bg-white rounded-2xl p-6 md:p-10 border border-sage/5 shadow-sm overflow-hidden relative">
             <div className="absolute top-0 right-0 w-64 h-64 bg-sage/3 rounded-full -translate-y-1/2 translate-x-1/2" />
             <div className="relative z-10">
               <div className="flex justify-between items-start mb-6">
                 <div>
                   <span className="text-[10px] uppercase tracking-widest text-ink/40 font-bold flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5" />
+                    <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />
                     Today&apos;s Appointment
                   </span>
                   <h3 className="font-display text-2xl md:text-3xl font-semibold mt-2">
-                    {todaySession.therapistName}
+                    Chatting with {todaySession.therapistName}
                   </h3>
-                  <p className="text-sm text-ink/40 font-light mt-1">
+                  <p className="text-sm text-ink/40 font-light mt-1 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />
                     Windhoek • Clinical Psychology
                   </p>
                 </div>
@@ -103,21 +104,21 @@ export function HomeView() {
 
               <div className="flex flex-wrap gap-6 mb-8 py-6 border-y border-sage/5">
                 <div className="flex items-center gap-3 text-sm text-ink/60 font-light">
-                  <Video className="w-5 h-5 text-sage" />
+                  <Video className="w-5 h-5 text-sage" strokeWidth={1.5} />
                   Secure Video
                 </div>
                 <div className="flex items-center gap-3 text-sm text-ink/60 font-light">
-                  <Clock className="w-5 h-5 text-sage" />
+                  <Clock className="w-5 h-5 text-sage" strokeWidth={1.5} />
                   50 Minutes
                 </div>
                 <div className="flex items-center gap-3 text-sm text-ink/60 font-light">
-                  <ShieldCheck className="w-5 h-5 text-sage" />
+                  <ShieldCheck className="w-5 h-5 text-sage" strokeWidth={1.5} />
                   HPCNA Verified
                 </div>
               </div>
 
               <Button
-                className="w-full md:w-auto bg-sage hover:bg-sage-dark text-cream px-12 py-6 rounded-full font-medium active:scale-95 transition-all shadow-lg shadow-sage/10 text-sm"
+                className="w-full md:w-auto bg-sage hover:bg-sage-dark text-cream px-12 py-4 rounded-full font-medium active:scale-95 transition-all shadow-lg shadow-sage/10 text-sm"
                 onClick={() => {}}
               >
                 Join secure room
@@ -127,7 +128,7 @@ export function HomeView() {
 
           {/* Trust Banner */}
           <div className="bg-sage/5 rounded-2xl p-6 border border-sage/5 flex flex-col md:flex-row gap-4 md:items-center">
-            <ShieldCheck className="w-6 h-6 text-sage shrink-0" />
+            <ShieldCheck className="w-6 h-6 text-sage shrink-0" strokeWidth={1.5} />
             <p className="text-xs md:text-sm text-sage/80 leading-relaxed font-light">
               Every therapist is <strong>HPCNA verified</strong>. Data is
               governed by the Namibia Data Protection Act 2020.
@@ -137,7 +138,7 @@ export function HomeView() {
           {/* Wellness Tips */}
           <div>
             <h3 className="font-display text-xl font-semibold mb-4 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-terra" />
+              <Sparkles className="w-5 h-5 text-terra" strokeWidth={1.5} />
               Daily Wellness
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -149,7 +150,7 @@ export function HomeView() {
                   transition={{ delay: 0.2 + i * 0.1, duration: 0.4 }}
                   className="bg-white rounded-2xl p-5 border border-sage/5 hover:shadow-md hover:shadow-sage/5 transition-all cursor-default"
                 >
-                  <tip.icon className="w-6 h-6 text-sage mb-3" />
+                  <tip.icon className="w-6 h-6 text-sage mb-3" strokeWidth={1.5} />
                   <h4 className="font-display font-semibold text-sm mb-1">
                     {tip.title}
                   </h4>
@@ -191,7 +192,7 @@ export function HomeView() {
         {/* Right: Context Widgets */}
         <div className="lg:col-span-4 space-y-6">
           {/* Daily Check-in */}
-          <div className="bg-white rounded-3xl p-8 border border-sage/5">
+          <div className="bg-white rounded-2xl p-8 border border-sage/5">
             <h3 className="font-display text-xl font-semibold mb-2">
               Daily Check-in
             </h3>
@@ -207,7 +208,7 @@ export function HomeView() {
                   onClick={() => setSelectedMood(mood.label)}
                   aria-label={`Select mood: ${mood.label}`}
                   aria-pressed={selectedMood === mood.label}
-                  className={`flex flex-col items-center gap-1 p-2.5 rounded-xl transition-all text-center flex-1 border-2 ${
+                  className={`flex flex-col items-center gap-1 p-2.5 rounded transition-all text-center flex-1 border-2 ${
                     selectedMood === mood.label
                       ? "bg-sage/15 border-sage/40 scale-105 shadow-sm shadow-sage/10"
                       : "border-transparent hover:bg-sage/5 hover:border-sage/10"
@@ -222,48 +223,53 @@ export function HomeView() {
             </div>
 
             <Textarea
-              className="w-full bg-cream/30 border border-sage/5 rounded-2xl h-28 text-sm resize-none font-light focus:ring-sage/20"
+              className="w-full bg-cream/30 border border-sage/5 rounded h-28 text-sm resize-none font-light focus:ring-sage/20"
               placeholder="Type here..."
               value={dailyNote}
               onChange={(e) => setDailyNote(e.target.value)}
             />
             <Button
               onClick={handleSaveNote}
-              className="w-full bg-ink hover:bg-ink-light text-cream py-3 rounded-xl mt-4 text-[10px] font-bold uppercase tracking-widest"
+              className="w-full bg-ink hover:bg-ink-light text-cream py-3 rounded-full mt-4 text-[10px] font-bold uppercase tracking-widest"
             >
               {noteSaved ? "✓ Saved" : "Save note"}
             </Button>
           </div>
 
-          {/* Hero Image Card */}
-          <div className="rounded-3xl overflow-hidden border border-sage/5 relative">
-            <Image
-              src="/betterminds-hero.png"
-              alt="Namibian landscape - peaceful nature scene"
-              width={500}
-              height={280}
-              className="w-full h-48 object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
-            <div className="absolute bottom-4 left-5 right-5">
-              <p className="text-cream text-xs font-light leading-relaxed">
-                &ldquo;Healing begins where the land meets the sky.&rdquo;
-              </p>
-              <p className="text-cream/60 text-[9px] uppercase tracking-widest mt-1 font-bold">
-                Namibia, 2026
-              </p>
+          {/* Emergency Support Card - replaces AI hero image */}
+          <div className="bg-white rounded-2xl p-6 border border-sage/5">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center">
+                <MessageCircle className="w-5 h-5 text-green-600" strokeWidth={1.5} />
+              </div>
+              <div>
+                <h3 className="font-display font-semibold text-sm">Need help now?</h3>
+                <p className="text-[10px] text-ink/30 font-light">Available 24/7 via WhatsApp</p>
+              </div>
             </div>
+            <a
+              href={getEmergencyWhatsAppUrl("From client dashboard")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white py-3 rounded-full font-medium text-sm transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" strokeWidth={1.5} />
+              Message Emergency Support
+            </a>
+            <p className="text-[9px] text-ink/25 font-light mt-3 text-center">
+              Your message is private. Namibia Data Protection Act 2020.
+            </p>
           </div>
 
           {/* Upcoming Sessions Preview */}
-          <div className="bg-white rounded-3xl p-6 border border-sage/5">
+          <div className="bg-white rounded-2xl p-6 border border-sage/5">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-display text-lg font-semibold">Upcoming</h3>
               <button
                 onClick={() => setActiveView("sessions")}
                 className="text-[10px] uppercase tracking-widest font-bold text-sage flex items-center gap-1 hover:gap-2 transition-all"
               >
-                View all <ArrowRight className="w-3 h-3" />
+                View all <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
               </button>
             </div>
             <div className="space-y-3">
