@@ -10,6 +10,10 @@ export interface Therapist {
   rating: number;
   reviewCount: number;
   available: boolean;
+  hpcnaVerified: boolean;
+  hpcnaNumber?: string;
+  yearsExperience?: number;
+  languages?: string[];
   modes: string[];
   nextAvailable: string;
 }
@@ -24,6 +28,30 @@ export interface Session {
   status: "confirmed" | "pending" | "completed" | "cancelled";
 }
 
+export interface Patient {
+  id: string;
+  initials: string;
+  name: string;
+  age: number;
+  concern: string;
+  lastSession: string;
+  nextSession: string;
+  status: "active" | "new" | "paused";
+  sessionsCompleted: number;
+}
+
+export interface VerificationItem {
+  id: string;
+  therapistName: string;
+  therapistInitials: string;
+  hpcnaNumber: string;
+  documentRef: string;
+  specialty: string;
+  submittedAt: string;
+  status: "pending" | "approved" | "rejected";
+  rejectionReason?: string;
+}
+
 export const therapists: Therapist[] = [
   {
     id: "1",
@@ -32,12 +60,15 @@ export const therapists: Therapist[] = [
     title: "Clinical Specialist",
     location: "Windhoek",
     specialty: "Clinical Psychology",
-    description:
-      "Focusing on anxiety and corporate burnout management in high-stress environments. 15 years of dedicated practice.",
+    description: "Focusing on anxiety and corporate burnout management in high-stress environments. 15 years of dedicated practice.",
     price: 850,
     rating: 4.9,
     reviewCount: 127,
     available: true,
+    hpcnaVerified: true,
+    hpcnaNumber: "HPCNA-PSY-2020-0087",
+    yearsExperience: 15,
+    languages: ["English", "Afrikaans"],
     modes: ["Video Call", "In-Person"],
     nextAvailable: "Tomorrow, 09:00",
   },
@@ -48,12 +79,15 @@ export const therapists: Therapist[] = [
     title: "Trauma Recovery",
     location: "Oshakati",
     specialty: "Trauma & Family Therapy",
-    description:
-      "Specialized support for family dynamics and trauma resolution with 12 years experience in northern Namibia.",
+    description: "Specialized support for family dynamics and trauma resolution with 12 years experience in northern Namibia.",
     price: 720,
     rating: 4.8,
     reviewCount: 89,
     available: true,
+    hpcnaVerified: true,
+    hpcnaNumber: "HPCNA-PSY-2018-0033",
+    yearsExperience: 12,
+    languages: ["English", "Oshiwambo"],
     modes: ["Video Call", "Phone Call"],
     nextAvailable: "Thu, 10:30",
   },
@@ -64,12 +98,15 @@ export const therapists: Therapist[] = [
     title: "Clinical Psychology",
     location: "Windhoek",
     specialty: "Clinical Psychology",
-    description:
-      "Compassionate approach to depression, anxiety, and personal growth. Fluent in Oshiwambo and English.",
+    description: "Compassionate approach to depression, anxiety, and personal growth. Fluent in Oshiwambo and English.",
     price: 900,
     rating: 5.0,
     reviewCount: 204,
     available: true,
+    hpcnaVerified: true,
+    hpcnaNumber: "HPCNA-PSY-2019-0042",
+    yearsExperience: 8,
+    languages: ["English", "Oshiwambo"],
     modes: ["Video Call", "In-Person"],
     nextAvailable: "Today, 14:00",
   },
@@ -80,12 +117,15 @@ export const therapists: Therapist[] = [
     title: "Youth Counselor",
     location: "Swakopmund",
     specialty: "Adolescent Psychology",
-    description:
-      "Working with teens and young adults navigating identity, academic pressure, and family expectations.",
+    description: "Working with teens and young adults navigating identity, academic pressure, and family expectations.",
     price: 680,
     rating: 4.7,
     reviewCount: 56,
     available: true,
+    hpcnaVerified: false,
+    hpcnaNumber: "HPCNA-PSY-2024-0112",
+    yearsExperience: 5,
+    languages: ["English"],
     modes: ["Video Call"],
     nextAvailable: "Fri, 08:00",
   },
@@ -96,12 +136,15 @@ export const therapists: Therapist[] = [
     title: "Grief Counselor",
     location: "Katima Mulilo",
     specialty: "Grief & Loss Counseling",
-    description:
-      "Supporting individuals through loss, bereavement, and life transitions with cultural sensitivity.",
+    description: "Supporting individuals through loss, bereavement, and life transitions with cultural sensitivity.",
     price: 650,
     rating: 4.9,
     reviewCount: 73,
     available: false,
+    hpcnaVerified: false,
+    hpcnaNumber: "HPCNA-PSY-2024-0098",
+    yearsExperience: 9,
+    languages: ["English", "Silozi"],
     modes: ["Video Call", "Phone Call"],
     nextAvailable: "Next Mon, 11:00",
   },
@@ -112,12 +155,15 @@ export const therapists: Therapist[] = [
     title: "Relationship Therapist",
     location: "Windhoek",
     specialty: "Couples & Relationship Therapy",
-    description:
-      "Helping couples rebuild trust, improve communication, and strengthen their bond. LGBTQ+ affirming.",
+    description: "Helping couples rebuild trust, improve communication, and strengthen their bond. LGBTQ+ affirming.",
     price: 950,
     rating: 4.8,
     reviewCount: 112,
     available: true,
+    hpcnaVerified: true,
+    hpcnaNumber: "HPCNA-PSY-2017-0021",
+    yearsExperience: 10,
+    languages: ["English", "German"],
     modes: ["Video Call", "In-Person"],
     nextAvailable: "Wed, 15:00",
   },
@@ -159,6 +205,99 @@ export const sessions: Session[] = [
     dateTime: "Last Mon, 08:00 (WAT)",
     mode: "Video Call",
     status: "completed",
+  },
+];
+
+// Therapist's patients
+export const patients: Patient[] = [
+  {
+    id: "1",
+    initials: "JD",
+    name: "John Doe",
+    age: 34,
+    concern: "Anxiety management",
+    lastSession: "Yesterday",
+    nextSession: "Today, 14:00",
+    status: "active",
+    sessionsCompleted: 8,
+  },
+  {
+    id: "2",
+    initials: "LM",
+    name: "Lisa Mumbua",
+    age: 28,
+    concern: "Depression & self-esteem",
+    lastSession: "3 days ago",
+    nextSession: "Tomorrow, 09:00",
+    status: "active",
+    sessionsCompleted: 12,
+  },
+  {
+    id: "3",
+    initials: "PK",
+    name: "Peter Kaurimuje",
+    age: 42,
+    concern: "Corporate burnout",
+    lastSession: "1 week ago",
+    nextSession: "Pending booking",
+    status: "paused",
+    sessionsCompleted: 4,
+  },
+  {
+    id: "4",
+    initials: "AN",
+    name: "Aina Nangolo",
+    age: 19,
+    concern: "New patient - General assessment",
+    lastSession: "N/A",
+    nextSession: "Today, 16:00",
+    status: "new",
+    sessionsCompleted: 0,
+  },
+  {
+    id: "5",
+    initials: "BM",
+    name: "Berta Muinjo",
+    age: 55,
+    concern: "Grief & loss",
+    lastSession: "2 days ago",
+    nextSession: "Fri, 11:00",
+    status: "active",
+    sessionsCompleted: 6,
+  },
+];
+
+// Admin verification queue
+export const verificationQueue: VerificationItem[] = [
+  {
+    id: "1",
+    therapistName: "Dr. K. Hengari",
+    therapistInitials: "KH",
+    hpcnaNumber: "HPCNA-PSY-2024-0112",
+    documentRef: "PSY-2024-0112",
+    specialty: "Adolescent Psychology",
+    submittedAt: "2 days ago",
+    status: "pending",
+  },
+  {
+    id: "2",
+    therapistName: "Dr. A. Mwilima",
+    therapistInitials: "AM",
+    hpcnaNumber: "HPCNA-PSY-2024-0098",
+    documentRef: "PSY-2024-0098",
+    specialty: "Grief & Loss Counseling",
+    submittedAt: "5 days ago",
+    status: "pending",
+  },
+  {
+    id: "3",
+    therapistName: "Dr. T. Ndlovu",
+    therapistInitials: "TN",
+    hpcnaNumber: "HPCNA-PSY-2017-0021",
+    documentRef: "PSY-2017-0021",
+    specialty: "Couples & Relationship Therapy",
+    submittedAt: "Reviewed Apr 20",
+    status: "approved",
   },
 ];
 

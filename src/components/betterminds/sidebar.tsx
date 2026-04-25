@@ -7,23 +7,27 @@ import {
   Calendar,
   User,
   Phone,
+  ArrowLeft,
+  MessageCircle,
 } from "lucide-react";
+import { getEmergencyWhatsAppUrl } from "@/lib/emergency";
 
 interface NavItem {
   id: ViewId;
   label: string;
+  mobileLabel: string;
   icon: React.ElementType;
 }
 
-const navItems: NavItem[] = [
-  { id: "home", label: "Dashboard", icon: Home },
-  { id: "explore", label: "Explore Professionals", icon: Search },
-  { id: "sessions", label: "My Schedule", icon: Calendar },
-  { id: "profile", label: "Account Settings", icon: User },
+const clientNavItems: NavItem[] = [
+  { id: "home", label: "Dashboard", mobileLabel: "Home", icon: Home },
+  { id: "explore", label: "Find Care", mobileLabel: "Find", icon: Search },
+  { id: "sessions", label: "My Care Plan", mobileLabel: "Care Plan", icon: Calendar },
+  { id: "profile", label: "Account Settings", mobileLabel: "Settings", icon: User },
 ];
 
-export function Sidebar() {
-  const { activeView, setActiveView } = useAppStore();
+export function ClientSidebar() {
+  const { activeView, setActiveView, setActiveRole } = useAppStore();
 
   return (
     <aside className="hidden md:flex w-64 lg:w-72 bg-white border-r border-sage/5 flex-col sticky top-0 h-screen z-50">
@@ -41,13 +45,13 @@ export function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 px-4 space-y-2 mt-4">
-        {navItems.map((item) => {
+        {clientNavItems.map((item) => {
           const isActive = activeView === item.id;
           return (
             <button
               key={item.id}
               onClick={() => setActiveView(item.id)}
-              className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-200 group ${
+              className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-full transition-all duration-200 group ${
                 isActive
                   ? "text-sage bg-sage/8"
                   : "text-ink/40 hover:bg-sage/5 hover:text-sage"
@@ -62,17 +66,33 @@ export function Sidebar() {
         })}
       </nav>
 
-      {/* Emergency Support */}
+      {/* Emergency Support - WhatsApp */}
       <div className="px-6 mb-4">
-        <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-terra/5 text-terra hover:bg-terra/10 transition-colors">
-          <Phone className="w-4 h-4" />
-          <span className="text-xs font-medium">Emergency Support</span>
+        <a
+          href={getEmergencyWhatsAppUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-full bg-green-50 text-green-700 hover:bg-green-100 transition-colors"
+        >
+          <MessageCircle className="w-4 h-4" />
+          <span className="text-xs font-medium">Emergency WhatsApp</span>
+        </a>
+      </div>
+
+      {/* Switch Role */}
+      <div className="px-6 mb-2">
+        <button
+          onClick={() => setActiveRole(null)}
+          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-ink/30 hover:text-ink/50 hover:bg-sage/3 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span className="text-[10px] font-bold uppercase tracking-widest">Switch Portal</span>
         </button>
       </div>
 
       {/* User Profile */}
       <div className="p-6 border-t border-sage/5">
-        <div className="flex items-center gap-4 p-3 bg-cream rounded-xl">
+        <div className="flex items-center gap-4 p-3 bg-cream rounded-2xl">
           <div className="w-10 h-10 rounded-full bg-sage text-cream flex items-center justify-center font-display font-semibold">
             JD
           </div>
@@ -88,8 +108,8 @@ export function Sidebar() {
   );
 }
 
-export function MobileHeader() {
-  const { setActiveView } = useAppStore();
+export function ClientMobileHeader() {
+  const { setActiveView, setActiveRole } = useAppStore();
 
   return (
     <header className="md:hidden sticky top-0 z-50 bg-cream/80 backdrop-blur-md px-6 pt-6 pb-4 flex justify-between items-center border-b border-sage/5">
@@ -101,23 +121,33 @@ export function MobileHeader() {
           BetterMinds
         </span>
       </div>
-      <button
-        onClick={() => setActiveView("profile")}
-        className="w-9 h-9 rounded-full bg-white border border-sage/10 flex items-center justify-center overflow-hidden font-display text-xs text-sage font-bold"
-      >
-        JD
-      </button>
+      <div className="flex items-center gap-2">
+        <a
+          href={getEmergencyWhatsAppUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-9 h-9 rounded-full bg-green-50 flex items-center justify-center"
+        >
+          <MessageCircle className="w-4 h-4 text-green-600" />
+        </a>
+        <button
+          onClick={() => setActiveView("profile")}
+          className="w-9 h-9 rounded-full bg-white border border-sage/10 flex items-center justify-center overflow-hidden font-display text-xs text-sage font-bold"
+        >
+          JD
+        </button>
+      </div>
     </header>
   );
 }
 
-export function MobileTabBar() {
+export function ClientMobileTabBar() {
   const { activeView, setActiveView } = useAppStore();
 
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t border-sage/5 z-50">
       <div className="flex justify-around items-center h-20 px-4 pb-2">
-        {navItems.map((item) => {
+        {clientNavItems.map((item) => {
           const isActive = activeView === item.id;
           return (
             <button
@@ -129,13 +159,7 @@ export function MobileTabBar() {
             >
               <item.icon className="w-6 h-6" />
               <span className="text-[9px] font-bold uppercase tracking-widest">
-                {item.id === "home"
-                  ? "Home"
-                  : item.id === "explore"
-                    ? "Explore"
-                    : item.id === "sessions"
-                      ? "Sessions"
-                      : "Profile"}
+                {item.mobileLabel}
               </span>
             </button>
           );
