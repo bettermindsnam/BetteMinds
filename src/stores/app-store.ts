@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type ViewId = "home" | "explore" | "sessions" | "profile" | "patients" | "schedule" | "notes" | "queue" | "therapists" | "system" | "settings";
+export type ViewId = "home" | "explore" | "sessions" | "profile" | "patients" | "schedule" | "notes" | "queue" | "therapists" | "financials" | "system" | "settings" | "earnings";
 
 export type UserRole = "client" | "therapist" | "superadmin" | null;
 
@@ -34,6 +34,15 @@ interface AppState {
   setTherapistPortrait: (portrait: string | null) => void;
   therapistRate: string;
   setTherapistRate: (rate: string) => void;
+  // E-Office: Payout banking details
+  therapistBankName: string;
+  setTherapistBankName: (bank: string) => void;
+  therapistAccountNumber: string;
+  setTherapistAccountNumber: (acc: string) => void;
+  therapistBranchCode: string;
+  setTherapistBranchCode: (code: string) => void;
+  therapistAccountHolder: string;
+  setTherapistAccountHolder: (name: string) => void;
 
   // Client views
   activeView: ViewId;
@@ -91,6 +100,14 @@ export const useAppStore = create<AppState>((set) => ({
   setTherapistPortrait: (portrait) => set({ therapistPortrait: portrait }),
   therapistRate: "",
   setTherapistRate: (rate) => set({ therapistRate: rate }),
+  therapistBankName: "",
+  setTherapistBankName: (bank) => set({ therapistBankName: bank }),
+  therapistAccountNumber: "",
+  setTherapistAccountNumber: (acc) => set({ therapistAccountNumber: acc }),
+  therapistBranchCode: "",
+  setTherapistBranchCode: (code) => set({ therapistBranchCode: code }),
+  therapistAccountHolder: "",
+  setTherapistAccountHolder: (name) => set({ therapistAccountHolder: name }),
 
   activeView: "home",
   setActiveView: (view) => set({ activeView: view }),

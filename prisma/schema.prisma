@@ -1,4 +1,5 @@
 // BetterMinds Tri-Portal Schema
+// The "E-Office Bridge" — Financial Infrastructure for Namibian Mental Health
 // Compliance: Namibia Data Protection Act 2020
 
 generator client {
@@ -10,46 +11,50 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Core authentication profile
+// ─── Core authentication profile ───
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String?
-  initials     String?
-  avatarUrl    String?
-  phone        String?
-  location     String?
-  role         String   @default("client") // client | therapist | superadmin
-  plan         String   @default("free")
-  anonymousMode  Boolean @default(true)
-  dataSharing    Boolean @default(true)
-  notifications  Boolean @default(true)
+  id              String   @id @default(cuid())
+  email           String   @unique
+  name            String?
+  initials        String?
+  avatarUrl       String?
+  phone           String?
+  location        String?
+  role            String   @default("client") // client | therapist | superadmin
+  plan            String   @default("free")
+  anonymousMode   Boolean  @default(true)
+  dataSharing     Boolean  @default(true)
+  notifications   Boolean  @default(true)
   sessionReminders Boolean @default(true)
-  marketingEmails Boolean @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  marketingEmails Boolean  @default(false)
+  // Onboarding state
+  onboardingComplete Boolean @default(false)
+  preferredLanguage  String? @default("en")
+  primaryConcern     String? // client: anxiety, depression, etc.
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
-  profile      Profile?
-  sessionsAsClient     Session[]  @relation("ClientSessions")
-  dailyCheckins        DailyCheckin[]
+  profile           Profile?
+  sessionsAsClient  Session[]      @relation("ClientSessions")
+  dailyCheckins     DailyCheckin[]
+  transactions      Transaction[]  @relation("ClientTransactions")
 }
 
-// Role-based metadata
+// ─── Role-based metadata ───
 model Profile {
-  id                String   @id @default(cuid())
-  userId            String   @unique
-  bio               String?
-  dateOfBirth       DateTime?
-  emergencyContact  String?
-  preferredLanguage String?  @default("en")
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  bio              String?
+  dateOfBirth      DateTime?
+  emergencyContact String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
-  user              User     @relation(fields: [userId], references: [id])
-  therapistProfile  TherapistProfile?
+  user             User              @relation(fields: [userId], references: [id])
+  therapistProfile TherapistProfile?
 }
 
-// Therapist-specific data
+// ─── Therapist-specific data (E-Office) ───
 model TherapistProfile {
   id              String   @id @default(cuid())
   profileId       String   @unique
@@ -65,15 +70,27 @@ model TherapistProfile {
   yearsExperience Int      @default(0)
   languages       String?  // comma-separated
   sessionModes    String   @default("Video Call") // comma-separated
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  // E-Office: Portrait upload
+  portraitUrl     String?
+  // E-Office: Payout / Banking details (EFT Bridge)
+  bankName        String?  // e.g. "Bank Windhoek", "FNB", "Nedbank", "Standard Bank"
+  accountNumber   String?  // e.g. "1234567890"
+  branchCode     String?  // e.g. "482172"
+  accountHolder  String?  // Name on the account
+  payoutStatus   String   @default("pending") // pending | active | suspended
+  // Draft Mode: "Under Review" until admin verifies
+  profileStatus  String   @default("draft") // draft | active | suspended
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  profile         Profile  @relation(fields: [profileId], references: [id])
-  sessions        Session[]
-  verification    VerificationQueue?
+  profile        Profile             @relation(fields: [profileId], references: [id])
+  sessions       Session[]
+  verification   VerificationQueue?
+  payouts        Payout[]
+  transactions   Transaction[]
 }
 
-// Session bridge between Client and Therapist
+// ─── Session bridge (Client ↔ Therapist) ───
 model Session {
   id              String   @id @default(cuid())
   clientId        String
@@ -82,31 +99,80 @@ model Session {
   duration        Int      @default(50)
   mode            String   @default("Video Call")
   status          String   @default("pending") // pending | confirmed | completed | cancelled
+  // EFT Bridge: Payment tracking
+  referenceId     String?  // e.g. "BM-10293" — unique EFT reference
+  paymentStatus   String   @default("unpaid") // unpaid | pending_verification | paid | refunded
   notes           String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   client          User             @relation("ClientSessions", fields: [clientId], references: [id])
   therapist       TherapistProfile @relation(fields: [therapistId], references: [id])
+  transaction     Transaction?
 }
 
-// SuperAdmin verification queue
-model VerificationQueue {
+// ─── Transaction: EFT Payment Tracking ───
+model Transaction {
   id              String   @id @default(cuid())
-  therapistId     String   @unique
-  documentRef     String?  // e.g. "PSY-2024-001"
-  submittedAt     DateTime @default(now())
-  reviewedAt      DateTime?
-  reviewedBy      String?  // admin user id
-  status          String   @default("pending") // pending | approved | rejected
-  rejectionReason String?
-  notes           String?
+  sessionId       String   @unique
+  clientId        String
+  therapistId     String
+  // EFT details
+  referenceId     String   @unique // e.g. "BM-10293"
+  amount          Int      // in NAD cents (e.g. 85000 = N$850.00)
+  serviceFee      Int      // BetterMinds service fee in NAD cents
+  therapistPayout Int      // Amount owed to therapist in NAD cents
+  // EFT verification
+  eftStatus       String   @default("pending") // pending | verified | failed
+  eftVerifiedAt   DateTime?
+  eftVerifiedBy   String?  // admin user id
+  bankStatementRef String? // matched from bank statement
+  // Payout tracking
+  payoutStatus    String   @default("unclaimed") // unclaimed | claimed | settled
+  payoutClaimedAt DateTime?
+  payoutSettledAt DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  session         Session         @relation(fields: [sessionId], references: [id])
+  client          User            @relation("ClientTransactions", fields: [clientId], references: [id])
+  therapist       TherapistProfile @relation(fields: [therapistId], references: [id])
+}
+
+// ─── Payout: Weekly settlement records ───
+model Payout {
+  id              String   @id @default(cuid())
+  therapistId     String
+  amount          Int      // in NAD cents
+  status          String   @default("pending") // pending | processed | failed
+  periodStart     DateTime
+  periodEnd       DateTime
+  settledAt       DateTime?
+  bankReference   String?  // bank confirmation reference
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   therapist       TherapistProfile @relation(fields: [therapistId], references: [id])
 }
 
+// ─── SuperAdmin verification queue ───
+model VerificationQueue {
+  id              String    @id @default(cuid())
+  therapistId     String    @unique
+  documentRef     String?   // e.g. "PSY-2024-001"
+  submittedAt     DateTime  @default(now())
+  reviewedAt      DateTime?
+  reviewedBy      String?   // admin user id
+  status          String    @default("pending") // pending | approved | rejected
+  rejectionReason String?
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  therapist       TherapistProfile @relation(fields: [therapistId], references: [id])
+}
+
+// ─── Daily mood check-in ───
 model DailyCheckin {
   id        String   @id @default(cuid())
   userId    String

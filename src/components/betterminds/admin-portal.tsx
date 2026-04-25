@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useAppStore, type ViewId } from "@/stores/app-store";
-import { verificationQueue, therapists, type VerificationItem } from "@/components/betterminds/data";
+import { verificationQueue, therapists, transactions, type VerificationItem, type Transaction } from "@/components/betterminds/data";
 import { Logo } from "@/components/betterminds/logo";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -36,6 +36,14 @@ import {
   UserCheck,
   BarChart3,
   FileWarning,
+  CreditCard,
+  Wallet,
+  Flag,
+  ArrowRightLeft,
+  Calendar,
+  Percent,
+  Building2,
+  ArrowLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +62,7 @@ interface AdminNavItem {
 const adminNavItems: AdminNavItem[] = [
   { id: "queue", label: "The Queue", icon: ShieldCheck, badge: 2 },
   { id: "therapists", label: "Therapists", icon: Users },
+  { id: "financials", label: "Financials", icon: CreditCard, badge: 3 },
   { id: "system", label: "System Health", icon: Activity },
   { id: "settings", label: "Settings", icon: Settings },
 ];
@@ -134,7 +143,7 @@ function VerificationQueueView() {
             exit={{ opacity: 0, height: 0 }}
             className="bg-ink text-cream rounded-2xl p-4 flex items-center gap-3"
           >
-            <FileText className="w-5 h-5 shrink-0" />
+            <FileText className="w-5 h-5 shrink-0" strokeWidth={1.5} />
             <span className="text-sm font-medium">
               Reviewing document {reviewingDoc}
             </span>
@@ -151,13 +160,13 @@ function VerificationQueueView() {
       {/* Pending Items */}
       <div className="space-y-4">
         <h2 className="text-[10px] uppercase tracking-widest font-bold text-ink/40 flex items-center gap-2">
-          <Clock className="w-3.5 h-3.5" />
+          <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
           Awaiting Review — {pendingItems.length}
         </h2>
 
         {pendingItems.length === 0 ? (
           <div className="bg-white rounded-2xl p-12 border border-ink/8 text-center">
-            <CheckCircle2 className="w-12 h-12 text-sage mx-auto mb-4" />
+            <CheckCircle2 className="w-12 h-12 text-sage mx-auto mb-4" strokeWidth={1.5} />
             <h3 className="font-display text-xl font-semibold">All clear</h3>
             <p className="text-sm text-ink/40 font-light mt-1">
               No pending verifications in the queue.
@@ -230,14 +239,14 @@ function VerificationQueueView() {
                       variant="outline"
                       className="rounded-full text-xs font-bold uppercase tracking-widest border-ink/15 hover:bg-ink/5"
                     >
-                      <Eye className="w-3.5 h-3.5 mr-1.5" />
+                      <Eye className="w-3.5 h-3.5 mr-1.5" strokeWidth={1.5} />
                       Review
                     </Button>
                     <Button
                       onClick={() => handleApprove(item.id)}
                       className="rounded-full bg-sage hover:bg-sage-dark text-cream text-xs font-bold uppercase tracking-widest"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" strokeWidth={1.5} />
                       Approve
                     </Button>
                     <Button
@@ -245,7 +254,7 @@ function VerificationQueueView() {
                       variant="destructive"
                       className="rounded-full text-xs font-bold uppercase tracking-widest"
                     >
-                      <XCircle className="w-3.5 h-3.5 mr-1.5" />
+                      <XCircle className="w-3.5 h-3.5 mr-1.5" strokeWidth={1.5} />
                       Reject
                     </Button>
                   </div>
@@ -305,7 +314,7 @@ function VerificationQueueView() {
       {resolvedItems.length > 0 && (
         <div className="space-y-4">
           <h2 className="text-[10px] uppercase tracking-widest font-bold text-ink/40 flex items-center gap-2">
-            <CheckCircle2 className="w-3.5 h-3.5" />
+            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} />
             Resolved — {resolvedItems.length}
           </h2>
 
@@ -320,9 +329,9 @@ function VerificationQueueView() {
                 }`}
               >
                 {item.status === "approved" ? (
-                  <CheckCircle2 className="w-6 h-6 text-sage shrink-0" />
+                  <CheckCircle2 className="w-6 h-6 text-sage shrink-0" strokeWidth={1.5} />
                 ) : (
-                  <XCircle className="w-6 h-6 text-destructive shrink-0" />
+                  <XCircle className="w-6 h-6 text-destructive shrink-0" strokeWidth={1.5} />
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3">
@@ -358,7 +367,7 @@ function VerificationQueueView() {
 
       {/* Compliance Footer */}
       <div className="bg-ink/[0.03] rounded-2xl p-5 flex items-center gap-3 border border-ink/5">
-        <Lock className="w-4 h-4 text-ink/30 shrink-0" />
+        <Lock className="w-4 h-4 text-ink/30 shrink-0" strokeWidth={1.5} />
         <p className="text-xs text-ink/40 font-light leading-relaxed">
           All verification data is processed in compliance with the{" "}
           <strong className="font-medium text-ink/60">Namibia Data Protection Act 2020</strong>.
@@ -445,7 +454,7 @@ function TherapistsOverviewView() {
       <div className="space-y-3">
         {filtered.length === 0 ? (
           <div className="bg-white rounded-2xl p-12 border border-ink/8 text-center">
-            <Users className="w-12 h-12 text-ink/20 mx-auto mb-4" />
+            <Users className="w-12 h-12 text-ink/20 mx-auto mb-4" strokeWidth={1.5} />
             <h3 className="font-display text-xl font-semibold">No matches</h3>
             <p className="text-sm text-ink/40 font-light mt-1">
               Try adjusting your search or filters.
@@ -473,12 +482,12 @@ function TherapistsOverviewView() {
                       </h3>
                       {t.hpcnaVerified ? (
                         <Badge className="bg-sage/10 text-sage border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
-                          <ShieldCheck className="w-3 h-3 mr-0.5" />
+                          <ShieldCheck className="w-3 h-3 mr-0.5" strokeWidth={1.5} />
                           Verified
                         </Badge>
                       ) : (
                         <Badge className="bg-terra/10 text-terra border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
-                          <Clock className="w-3 h-3 mr-0.5" />
+                          <Clock className="w-3 h-3 mr-0.5" strokeWidth={1.5} />
                           Pending
                         </Badge>
                       )}
@@ -524,14 +533,14 @@ function TherapistsOverviewView() {
                     variant="outline"
                     className="rounded-full text-[10px] font-bold uppercase tracking-widest border-ink/10 hover:bg-ink/5 h-9 px-4"
                   >
-                    <Eye className="w-3.5 h-3.5 mr-1" />
+                    <Eye className="w-3.5 h-3.5 mr-1" strokeWidth={1.5} />
                     Profile
                   </Button>
                   <Button
                     variant="outline"
                     className="rounded-full text-[10px] font-bold uppercase tracking-widest border-ink/10 hover:bg-destructive/5 hover:text-destructive hover:border-destructive/20 h-9 px-4"
                   >
-                    <Ban className="w-3.5 h-3.5 mr-1" />
+                    <Ban className="w-3.5 h-3.5 mr-1" strokeWidth={1.5} />
                     Suspend
                   </Button>
                 </div>
@@ -543,7 +552,7 @@ function TherapistsOverviewView() {
 
       {/* Compliance Footer */}
       <div className="bg-ink/[0.03] rounded-2xl p-5 flex items-center gap-3 border border-ink/5">
-        <Lock className="w-4 h-4 text-ink/30 shrink-0" />
+        <Lock className="w-4 h-4 text-ink/30 shrink-0" strokeWidth={1.5} />
         <p className="text-xs text-ink/40 font-light leading-relaxed">
           Therapist data governed by the{" "}
           <strong className="font-medium text-ink/60">Namibia Data Protection Act 2020</strong>.
@@ -554,13 +563,391 @@ function TherapistsOverviewView() {
   );
 }
 
+// ─── Financials View ──────────────────────────────────────────────────────────
+function FinancialsView() {
+  const [localTransactions, setLocalTransactions] = useState<Transaction[]>(transactions);
+
+  const pendingEft = localTransactions.filter((t) => t.eftStatus === "pending");
+  const verifiedEft = localTransactions.filter((t) => t.eftStatus === "verified");
+  const claimedPayouts = localTransactions.filter((t) => t.payoutStatus === "claimed");
+  const settledPayouts = localTransactions.filter((t) => t.payoutStatus === "settled");
+
+  const totalTrustBalance = localTransactions.reduce((sum, t) => sum + t.amount, 0);
+  const totalServiceFees = localTransactions.reduce((sum, t) => sum + t.serviceFee, 0);
+  const totalPendingPayouts = localTransactions
+    .filter((t) => t.payoutStatus !== "settled")
+    .reduce((sum, t) => sum + t.therapistPayout, 0);
+  const totalSettled = localTransactions
+    .filter((t) => t.payoutStatus === "settled")
+    .reduce((sum, t) => sum + t.therapistPayout, 0);
+
+  const handleVerifyEft = useCallback((id: string) => {
+    setLocalTransactions((prev) =>
+      prev.map((t) =>
+        t.id === id ? { ...t, eftStatus: "verified" as const } : t
+      )
+    );
+  }, []);
+
+  const handleFlagEft = useCallback((id: string) => {
+    setLocalTransactions((prev) =>
+      prev.map((t) =>
+        t.id === id ? { ...t, eftStatus: "failed" as const } : t
+      )
+    );
+  }, []);
+
+  const handleSettlePayout = useCallback((id: string) => {
+    setLocalTransactions((prev) =>
+      prev.map((t) =>
+        t.id === id ? { ...t, payoutStatus: "settled" as const } : t
+      )
+    );
+  }, []);
+
+  // Weekly settlement summary: group settled payouts
+  const thisWeekSettled = settledPayouts;
+  const thisWeekSettledTotal = thisWeekSettled.reduce((sum, t) => sum + t.therapistPayout, 0);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+      className="space-y-8"
+    >
+      {/* Header */}
+      <div>
+        <h1 className="font-display text-4xl md:text-5xl font-semibold text-ink">
+          Financials
+        </h1>
+        <p className="text-ink/50 mt-2 text-base font-light">
+          EFT reconciliation, payout settlements, and trust account overview
+        </p>
+      </div>
+
+      {/* Trust Account Balance Overview */}
+      <div className="bg-ink text-cream rounded-2xl p-6">
+        <div className="flex items-center gap-3 mb-6">
+          <Wallet className="w-5 h-5 text-cream/60" strokeWidth={1.5} />
+          <h2 className="font-display text-lg font-semibold">Trust Account Overview</h2>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-cream/5 rounded-2xl p-4">
+            <p className="text-[9px] uppercase tracking-widest font-bold text-cream/30">
+              Total Received
+            </p>
+            <p className="font-display text-2xl font-semibold mt-1">
+              N${totalTrustBalance.toLocaleString()}
+            </p>
+          </div>
+          <div className="bg-cream/5 rounded-2xl p-4">
+            <p className="text-[9px] uppercase tracking-widest font-bold text-cream/30">
+              Service Fees (5%)
+            </p>
+            <p className="font-display text-2xl font-semibold mt-1">
+              N${totalServiceFees.toLocaleString()}
+            </p>
+          </div>
+          <div className="bg-cream/5 rounded-2xl p-4">
+            <p className="text-[9px] uppercase tracking-widest font-bold text-cream/30">
+              Pending Payouts
+            </p>
+            <p className="font-display text-2xl font-semibold mt-1 text-terra">
+              N${totalPendingPayouts.toLocaleString()}
+            </p>
+          </div>
+          <div className="bg-cream/5 rounded-2xl p-4">
+            <p className="text-[9px] uppercase tracking-widest font-bold text-cream/30">
+              Settled to Date
+            </p>
+            <p className="font-display text-2xl font-semibold mt-1 text-sage">
+              N${totalSettled.toLocaleString()}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* EFT Bank Statement Matching */}
+      <div className="space-y-4">
+        <h2 className="text-[10px] uppercase tracking-widest font-bold text-ink/40 flex items-center gap-2">
+          <ArrowRightLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
+          EFT Bank Statement Matching — {pendingEft.length} pending
+        </h2>
+
+        {pendingEft.length === 0 ? (
+          <div className="bg-white rounded-2xl p-12 border border-ink/8 text-center">
+            <CheckCircle2 className="w-12 h-12 text-sage mx-auto mb-4" strokeWidth={1.5} />
+            <h3 className="font-display text-xl font-semibold">All matched</h3>
+            <p className="text-sm text-ink/40 font-light mt-1">
+              No EFT payments awaiting bank statement verification.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {pendingEft.map((txn, i) => (
+              <motion.div
+                key={txn.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.08, duration: 0.35 }}
+                className="bg-white rounded-2xl border border-ink/6 p-5 hover:border-ink/15 transition-all"
+              >
+                <div className="flex flex-col md:flex-row md:items-center gap-4">
+                  {/* Therapist Info */}
+                  <div className="flex items-center gap-4 flex-1 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-ink text-cream flex items-center justify-center font-display font-semibold text-xs shrink-0">
+                      {txn.therapistInitials}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-display font-semibold text-sm truncate">
+                          {txn.clientName}
+                        </h3>
+                        <span className="text-ink/30 text-xs">→</span>
+                        <span className="text-xs text-ink/50 font-light truncate">
+                          {txn.therapistName}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-ink/30 font-light mt-0.5">
+                        {txn.dateTime}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Transaction Details */}
+                  <div className="flex flex-wrap gap-4 md:gap-6 text-sm">
+                    <div>
+                      <span className="text-[9px] uppercase tracking-widest text-ink/30 font-bold block">
+                        Reference
+                      </span>
+                      <span className="font-mono text-xs font-medium">{txn.referenceId}</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] uppercase tracking-widest text-ink/30 font-bold block">
+                        Amount
+                      </span>
+                      <span className="font-display font-semibold text-sm">N${txn.amount}</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] uppercase tracking-widest text-ink/30 font-bold block">
+                        Service Fee
+                      </span>
+                      <span className="text-xs text-ink/50">N${txn.serviceFee}</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] uppercase tracking-widest text-ink/30 font-bold block">
+                        Payout
+                      </span>
+                      <span className="text-xs text-ink/50">N${txn.therapistPayout}</span>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      onClick={() => handleVerifyEft(txn.id)}
+                      className="rounded-full bg-sage hover:bg-sage-dark text-cream text-[10px] font-bold uppercase tracking-widest h-9 px-4"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" strokeWidth={1.5} />
+                      Verify EFT
+                    </Button>
+                    <Button
+                      onClick={() => handleFlagEft(txn.id)}
+                      variant="outline"
+                      className="rounded-full text-[10px] font-bold uppercase tracking-widest border-ink/10 hover:bg-terra/5 hover:text-terra hover:border-terra/20 h-9 px-4"
+                    >
+                      <Flag className="w-3.5 h-3.5 mr-1" strokeWidth={1.5} />
+                      Flag
+                    </Button>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Verified EFTs (collapsed) */}
+      {verifiedEft.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="text-[10px] uppercase tracking-widest font-bold text-ink/40 flex items-center gap-2">
+            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+            Verified EFTs — {verifiedEft.length}
+          </h2>
+          <div className="space-y-2">
+            {verifiedEft.map((txn) => (
+              <div
+                key={txn.id}
+                className="bg-white rounded-2xl border border-ink/6 p-4 flex items-center gap-4 opacity-70"
+              >
+                <CheckCircle2 className="w-5 h-5 text-sage shrink-0" strokeWidth={1.5} />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-medium">{txn.referenceId}</span>
+                    <span className="text-ink/20 text-xs">·</span>
+                    <span className="text-xs text-ink/50">{txn.clientName}</span>
+                  </div>
+                </div>
+                <span className="font-display font-semibold text-sm">N${txn.amount}</span>
+                <Badge className="bg-sage/10 text-sage border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
+                  Verified
+                </Badge>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Payout Settlement */}
+      <div className="space-y-4">
+        <h2 className="text-[10px] uppercase tracking-widest font-bold text-ink/40 flex items-center gap-2">
+          <CreditCard className="w-3.5 h-3.5" strokeWidth={1.5} />
+          Payout Settlement — {claimedPayouts.length} claimed
+        </h2>
+
+        {claimedPayouts.length === 0 ? (
+          <div className="bg-white rounded-2xl p-12 border border-ink/8 text-center">
+            <CreditCard className="w-12 h-12 text-ink/20 mx-auto mb-4" strokeWidth={1.5} />
+            <h3 className="font-display text-xl font-semibold">No pending payouts</h3>
+            <p className="text-sm text-ink/40 font-light mt-1">
+              All claimed payouts have been settled.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {claimedPayouts.map((txn, i) => (
+              <motion.div
+                key={txn.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.08, duration: 0.35 }}
+                className="bg-white rounded-2xl border border-ink/6 p-5 hover:border-ink/15 transition-all"
+              >
+                <div className="flex flex-col md:flex-row md:items-center gap-4">
+                  <div className="flex items-center gap-4 flex-1 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-ink text-cream flex items-center justify-center font-display font-semibold text-xs shrink-0">
+                      {txn.therapistInitials}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-display font-semibold text-sm">{txn.therapistName}</h3>
+                      <p className="text-[10px] text-ink/30 font-light">
+                        {txn.referenceId} · {txn.dateTime}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-4 md:gap-6 text-sm">
+                    <div>
+                      <span className="text-[9px] uppercase tracking-widest text-ink/30 font-bold block">
+                        Payout Amount
+                      </span>
+                      <span className="font-display font-semibold text-sm">N${txn.therapistPayout}</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] uppercase tracking-widest text-ink/30 font-bold block">
+                        EFT Status
+                      </span>
+                      <Badge className="bg-sage/10 text-sage border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
+                        {txn.eftStatus === "verified" ? "Verified" : "Pending"}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  <Button
+                    onClick={() => handleSettlePayout(txn.id)}
+                    className="rounded-full bg-ink hover:bg-ink/80 text-cream text-[10px] font-bold uppercase tracking-widest h-9 px-4 shrink-0"
+                    disabled={txn.eftStatus !== "verified"}
+                  >
+                    <Wallet className="w-3.5 h-3.5 mr-1" strokeWidth={1.5} />
+                    Settle
+                  </Button>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Weekly Settlement Summary */}
+      <div className="bg-white rounded-2xl border border-ink/6 p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="font-display text-lg font-semibold flex items-center gap-2">
+            <Calendar className="w-5 h-5 text-ink/40" strokeWidth={1.5} />
+            Weekly Settlement Summary
+          </h2>
+          <span className="text-[10px] uppercase tracking-widest font-bold text-ink/40">
+            This Week
+          </span>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex items-center justify-between p-4 bg-ink/[0.02] rounded-2xl">
+            <div>
+              <h4 className="text-sm font-semibold">Settled Payouts</h4>
+              <p className="text-[10px] text-ink/40 font-light mt-0.5">
+                {thisWeekSettled.length} transactions processed
+              </p>
+            </div>
+            <span className="font-display font-semibold text-sage">N${thisWeekSettledTotal.toLocaleString()}</span>
+          </div>
+          <div className="flex items-center justify-between p-4 bg-ink/[0.02] rounded-2xl">
+            <div>
+              <h4 className="text-sm font-semibold">Pending Settlement</h4>
+              <p className="text-[10px] text-ink/40 font-light mt-0.5">
+                Awaiting EFT verification or therapist claim
+              </p>
+            </div>
+            <span className="font-display font-semibold text-terra">N${totalPendingPayouts.toLocaleString()}</span>
+          </div>
+          <div className="flex items-center justify-between p-4 bg-ink/[0.02] rounded-2xl">
+            <div>
+              <h4 className="text-sm font-semibold">Service Fees Collected</h4>
+              <p className="text-[10px] text-ink/40 font-light mt-0.5">
+                Platform revenue (5% of all transactions)
+              </p>
+            </div>
+            <span className="font-display font-semibold text-ink">N${totalServiceFees.toLocaleString()}</span>
+          </div>
+        </div>
+
+        <div className="mt-5 pt-5 border-t border-ink/6 flex items-center justify-between">
+          <span className="text-sm font-medium">Next Payout Run</span>
+          <Badge className="bg-ink text-cream border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
+            <Calendar className="w-3 h-3 mr-1" strokeWidth={1.5} />
+            Friday
+          </Badge>
+        </div>
+      </div>
+
+      {/* Compliance Footer */}
+      <div className="bg-ink/[0.03] rounded-2xl p-5 flex items-center gap-3 border border-ink/5">
+        <Lock className="w-4 h-4 text-ink/30 shrink-0" strokeWidth={1.5} />
+        <p className="text-xs text-ink/40 font-light leading-relaxed">
+          All financial data is processed in compliance with the{" "}
+          <strong className="font-medium text-ink/60">Namibia Data Protection Act 2020</strong>.
+          Trust account holdings are reconciled weekly against bank statements.
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
 // ─── System Health View ──────────────────────────────────────────────────────
 function SystemHealthView() {
+  const pendingEftCount = transactions.filter((t) => t.eftStatus === "pending").length;
+  const pendingPayoutCount = transactions.filter((t) => t.payoutStatus === "claimed").length;
+  const trustBalance = transactions.reduce((sum, t) => sum + t.amount, 0);
+
   const metrics = [
     { label: "Total Users", value: "2,847", icon: Users, change: "+12%" },
     { label: "Total Therapists", value: "6", icon: UserCheck, change: "+1" },
     { label: "Total Sessions", value: "1,203", icon: BarChart3, change: "+8%" },
     { label: "Queue Pending", value: "2", icon: FileWarning, change: "-1" },
+    { label: "Trust Balance", value: `N$${trustBalance.toLocaleString()}`, icon: Wallet, change: "Live" },
+    { label: "Pending EFTs", value: `${pendingEftCount}`, icon: ArrowRightLeft, change: "Action" },
+    { label: "Pending Payouts", value: `${pendingPayoutCount}`, icon: CreditCard, change: "Action" },
   ];
 
   const systemStatus = [
@@ -607,12 +994,18 @@ function SystemHealthView() {
             className="bg-white rounded-2xl border border-ink/6 p-5"
           >
             <div className="flex items-center justify-between mb-3">
-              <metric.icon className="w-5 h-5 text-ink/30" />
-              <span className="text-[9px] font-bold uppercase tracking-widest text-sage bg-sage/10 px-2 py-0.5 rounded-full">
+              <metric.icon className="w-5 h-5 text-ink/30" strokeWidth={1.5} />
+              <span className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${
+                metric.change === "Action"
+                  ? "text-terra bg-terra/10"
+                  : metric.change === "Live"
+                    ? "text-sage bg-sage/10"
+                    : "text-sage bg-sage/10"
+              }`}>
                 {metric.change}
               </span>
             </div>
-            <p className="font-display text-3xl font-semibold text-ink">
+            <p className="font-display text-2xl font-semibold text-ink">
               {metric.value}
             </p>
             <p className="text-[10px] uppercase tracking-widest font-bold text-ink/30 mt-1">
@@ -714,7 +1107,7 @@ function SystemHealthView() {
             variant="ghost"
             className="rounded-full text-[10px] font-bold uppercase tracking-widest text-ink/40 hover:text-ink"
           >
-            <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
+            <RefreshCw className="w-3.5 h-3.5 mr-1.5" strokeWidth={1.5} />
             Refresh
           </Button>
         </div>
@@ -729,12 +1122,12 @@ function SystemHealthView() {
               <span className="text-sm font-medium flex-1">{service.name}</span>
               {service.status === "operational" ? (
                 <Badge className="bg-sage/10 text-sage border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
-                  <CheckCircle2 className="w-3 h-3 mr-0.5" />
+                  <CheckCircle2 className="w-3 h-3 mr-0.5" strokeWidth={1.5} />
                   Operational
                 </Badge>
               ) : (
                 <Badge className="bg-terra/10 text-terra border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
-                  <AlertTriangle className="w-3 h-3 mr-0.5" />
+                  <AlertTriangle className="w-3 h-3 mr-0.5" strokeWidth={1.5} />
                   Degraded
                 </Badge>
               )}
@@ -746,7 +1139,7 @@ function SystemHealthView() {
       {/* Compliance Status */}
       <div className="bg-white rounded-2xl border border-ink/6 p-6">
         <div className="flex items-center gap-3 mb-6">
-          <Shield className="w-5 h-5 text-ink" />
+          <Shield className="w-5 h-5 text-ink" strokeWidth={1.5} />
           <h2 className="font-display text-lg font-semibold">Compliance Status</h2>
         </div>
 
@@ -757,9 +1150,9 @@ function SystemHealthView() {
               className="flex items-center gap-4 p-3 rounded-xl hover:bg-ink/[0.02] transition-colors"
             >
               {check.status === "compliant" ? (
-                <CheckCircle2 className="w-5 h-5 text-sage shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-sage shrink-0" strokeWidth={1.5} />
               ) : (
-                <AlertTriangle className="w-5 h-5 text-terra shrink-0" />
+                <AlertTriangle className="w-5 h-5 text-terra shrink-0" strokeWidth={1.5} />
               )}
               <span className="text-sm font-medium flex-1">{check.name}</span>
               {check.status === "compliant" ? (
@@ -786,6 +1179,8 @@ function SettingsView() {
   const [sessionRecording, setSessionRecording] = useState(false);
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [autoApprove, setAutoApprove] = useState(false);
+  const [serviceFeePercent, setServiceFeePercent] = useState(5);
+  const [payoutSchedule, setPayoutSchedule] = useState<"weekly" | "biweekly" | "monthly">("weekly");
 
   return (
     <motion.div
@@ -807,7 +1202,7 @@ function SettingsView() {
       {/* Platform Configuration */}
       <div className="bg-white rounded-2xl border border-ink/6 p-6">
         <h2 className="font-display text-lg font-semibold mb-6 flex items-center gap-2">
-          <ToggleLeft className="w-5 h-5 text-ink/40" />
+          <ToggleLeft className="w-5 h-5 text-ink/40" strokeWidth={1.5} />
           Platform Configuration
         </h2>
 
@@ -860,10 +1255,158 @@ function SettingsView() {
         </div>
       </div>
 
+      {/* Trust Account & Financial Settings */}
+      <div className="bg-white rounded-2xl border border-ink/6 p-6">
+        <h2 className="font-display text-lg font-semibold mb-6 flex items-center gap-2">
+          <Building2 className="w-5 h-5 text-ink/40" strokeWidth={1.5} />
+          Trust Account & Financial Settings
+        </h2>
+
+        <div className="space-y-6">
+          {/* Trust Account Details */}
+          <div>
+            <h3 className="text-sm font-semibold mb-3">Trust Account Details</h3>
+            <div className="bg-ink/[0.02] rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-widest text-ink/40">
+                  Bank
+                </span>
+                <span className="text-sm font-medium">Bank Windhoek</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-widest text-ink/40">
+                  Account Name
+                </span>
+                <span className="text-sm font-medium">BetterMinds Trust Account</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-widest text-ink/40">
+                  Account No.
+                </span>
+                <span className="font-mono text-sm font-medium">8003 291 457</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-widest text-ink/40">
+                  Branch Code
+                </span>
+                <span className="font-mono text-sm font-medium">482172</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-widest text-ink/40">
+                  Status
+                </span>
+                <Badge className="bg-sage/10 text-sage border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
+                  <CheckCircle2 className="w-3 h-3 mr-0.5" strokeWidth={1.5} />
+                  Active
+                </Badge>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-ink/6" />
+
+          {/* Service Fee Percentage */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex-1">
+              <h3 className="text-sm font-semibold flex items-center gap-2">
+                <Percent className="w-4 h-4 text-ink/40" strokeWidth={1.5} />
+                Service Fee Percentage
+              </h3>
+              <p className="text-xs text-ink/40 font-light mt-0.5">
+                Platform commission deducted from each session payment before therapist payout.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center bg-ink/[0.03] rounded-full border border-ink/10">
+                <button
+                  onClick={() => setServiceFeePercent(Math.max(1, serviceFeePercent - 1))}
+                  className="w-8 h-8 flex items-center justify-center text-ink/40 hover:text-ink transition-colors"
+                  aria-label="Decrease fee"
+                >
+                  −
+                </button>
+                <span className="font-display font-semibold text-sm w-12 text-center">
+                  {serviceFeePercent}%
+                </span>
+                <button
+                  onClick={() => setServiceFeePercent(Math.min(20, serviceFeePercent + 1))}
+                  className="w-8 h-8 flex items-center justify-center text-ink/40 hover:text-ink transition-colors"
+                  aria-label="Increase fee"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-ink/6" />
+
+          {/* Payout Schedule */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex-1">
+              <h3 className="text-sm font-semibold flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-ink/40" strokeWidth={1.5} />
+                Payout Schedule
+              </h3>
+              <p className="text-xs text-ink/40 font-light mt-0.5">
+                How often therapist payouts are settled to their bank accounts.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              {([
+                { key: "weekly" as const, label: "Weekly" },
+                { key: "biweekly" as const, label: "Bi-Weekly" },
+                { key: "monthly" as const, label: "Monthly" },
+              ]).map((opt) => (
+                <button
+                  key={opt.key}
+                  onClick={() => setPayoutSchedule(opt.key)}
+                  className={`px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all ${
+                    payoutSchedule === opt.key
+                      ? "bg-ink text-cream"
+                      : "bg-ink/[0.03] border border-ink/10 text-ink/50 hover:border-ink/20"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {payoutSchedule === "weekly" && (
+            <div className="bg-ink/[0.02] rounded-2xl p-4 flex items-center justify-between">
+              <span className="text-xs text-ink/50 font-light">Next payout run</span>
+              <Badge className="bg-ink text-cream border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
+                <Calendar className="w-3 h-3 mr-1" strokeWidth={1.5} />
+                Every Friday
+              </Badge>
+            </div>
+          )}
+          {payoutSchedule === "biweekly" && (
+            <div className="bg-ink/[0.02] rounded-2xl p-4 flex items-center justify-between">
+              <span className="text-xs text-ink/50 font-light">Next payout run</span>
+              <Badge className="bg-ink text-cream border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
+                <Calendar className="w-3 h-3 mr-1" strokeWidth={1.5} />
+                Every Other Friday
+              </Badge>
+            </div>
+          )}
+          {payoutSchedule === "monthly" && (
+            <div className="bg-ink/[0.02] rounded-2xl p-4 flex items-center justify-between">
+              <span className="text-xs text-ink/50 font-light">Next payout run</span>
+              <Badge className="bg-ink text-cream border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
+                <Calendar className="w-3 h-3 mr-1" strokeWidth={1.5} />
+                Last Friday of Month
+              </Badge>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Emergency Support Redirect */}
       <div className="bg-white rounded-2xl border-2 border-terra/20 p-6">
         <h2 className="font-display text-lg font-semibold mb-4 flex items-center gap-2 text-terra">
-          <Phone className="w-5 h-5" />
+          <Phone className="w-5 h-5" strokeWidth={1.5} />
           Emergency Support Redirect
         </h2>
         <p className="text-sm text-ink/50 font-light leading-relaxed mb-5">
@@ -889,7 +1432,7 @@ function SettingsView() {
               Status
             </span>
             <Badge className="bg-sage/10 text-sage border-0 rounded-full text-[8px] uppercase tracking-widest font-bold">
-              <CheckCircle2 className="w-3 h-3 mr-0.5" />
+              <CheckCircle2 className="w-3 h-3 mr-0.5" strokeWidth={1.5} />
               Active — Always On
             </Badge>
           </div>
@@ -910,7 +1453,7 @@ function SettingsView() {
       {/* Data Retention Policy */}
       <div className="bg-white rounded-2xl border border-ink/6 p-6">
         <h2 className="font-display text-lg font-semibold mb-4 flex items-center gap-2">
-          <Database className="w-5 h-5 text-ink/40" />
+          <Database className="w-5 h-5 text-ink/40" strokeWidth={1.5} />
           Data Retention Policy
         </h2>
         <p className="text-sm text-ink/50 font-light leading-relaxed mb-5">
@@ -972,7 +1515,7 @@ function SettingsView() {
       {/* Danger Zone */}
       <div className="bg-white rounded-2xl border-2 border-destructive/15 p-6">
         <h2 className="font-display text-lg font-semibold mb-2 flex items-center gap-2 text-destructive">
-          <AlertTriangle className="w-5 h-5" />
+          <AlertTriangle className="w-5 h-5" strokeWidth={1.5} />
           Danger Zone
         </h2>
         <p className="text-sm text-ink/50 font-light leading-relaxed mb-5">
@@ -983,14 +1526,14 @@ function SettingsView() {
             variant="outline"
             className="rounded-full text-xs font-bold uppercase tracking-widest border-destructive/20 text-destructive hover:bg-destructive/5 hover:border-destructive/30"
           >
-            <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+            <Trash2 className="w-3.5 h-3.5 mr-1.5" strokeWidth={1.5} />
             Purge Expired Data
           </Button>
           <Button
             variant="outline"
             className="rounded-full text-xs font-bold uppercase tracking-widest border-destructive/20 text-destructive hover:bg-destructive/5 hover:border-destructive/30"
           >
-            <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
+            <RefreshCw className="w-3.5 h-3.5 mr-1.5" strokeWidth={1.5} />
             Reset Queue
           </Button>
         </div>
@@ -1001,7 +1544,7 @@ function SettingsView() {
 
 // ─── Main Admin Portal ───────────────────────────────────────────────────────
 function AdminSidebar() {
-  const { adminView, setAdminView } = useAppStore();
+  const { adminView, setAdminView, setActiveRole } = useAppStore();
 
   return (
     <aside className="hidden md:flex w-64 lg:w-72 bg-ink flex-col sticky top-0 h-screen z-50">
@@ -1037,7 +1580,7 @@ function AdminSidebar() {
                 </span>
               )}
               {isActive && (
-                <ChevronRight className="w-4 h-4 text-cream/40" />
+                <ChevronRight className="w-4 h-4 text-cream/40" strokeWidth={1.5} />
               )}
             </button>
           );
@@ -1055,6 +1598,21 @@ function AdminSidebar() {
           </div>
           <p className="text-xs text-cream/60 font-light">All services operational</p>
         </div>
+      </div>
+
+      {/* Switch Portal */}
+      <div className="px-6 mb-2">
+        <button
+          onClick={() => {
+            setActiveRole(null);
+            useAppStore.getState().setPhase("role-select");
+            useAppStore.getState().setOnboardingComplete(false);
+          }}
+          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-cream/30 hover:text-cream/60 hover:bg-cream/5 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+          <span className="text-[10px] font-bold uppercase tracking-widest">Switch Portal</span>
+        </button>
       </div>
 
       {/* Admin Profile */}
@@ -1100,7 +1658,7 @@ function AdminMobileHeader() {
           className="w-9 h-9 rounded-full bg-cream/10 flex items-center justify-center text-cream/60"
           aria-label="Toggle menu"
         >
-          {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {sidebarOpen ? <X className="w-5 h-5" strokeWidth={1.5} /> : <Menu className="w-5 h-5" strokeWidth={1.5} />}
         </button>
       </div>
     </header>
@@ -1171,9 +1729,11 @@ function AdminMobileNav() {
                     ? "Queue"
                     : item.id === "therapists"
                       ? "Staff"
-                      : item.id === "system"
-                        ? "Health"
-                        : "Config"}
+                      : item.id === "financials"
+                        ? "Finance"
+                        : item.id === "system"
+                          ? "Health"
+                          : "Config"}
                 </span>
               </button>
             );
@@ -1199,6 +1759,7 @@ function AdminViewRenderer() {
       >
         {adminView === "queue" && <VerificationQueueView />}
         {adminView === "therapists" && <TherapistsOverviewView />}
+        {adminView === "financials" && <FinancialsView />}
         {adminView === "system" && <SystemHealthView />}
         {adminView === "settings" && <SettingsView />}
       </motion.div>
@@ -1236,7 +1797,7 @@ export default function AdminPortal() {
             </span>
             <div className="w-px h-4 bg-ink/10" />
             <button className="text-[10px] uppercase tracking-widest font-bold text-ink/30 hover:text-ink/60 transition-colors flex items-center gap-1.5">
-              <ExternalLink className="w-3 h-3" />
+              <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
               Platform
             </button>
           </div>
@@ -1254,7 +1815,7 @@ export default function AdminPortal() {
           </p>
           <div className="flex gap-6 text-[10px] uppercase tracking-widest font-bold text-ink/20">
             <span className="flex items-center gap-1.5">
-              <Lock className="w-3 h-3" />
+              <Lock className="w-3 h-3" strokeWidth={1.5} />
               Namibia Data Protection Act 2020
             </span>
           </div>

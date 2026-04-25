@@ -16,6 +16,7 @@ export interface Therapist {
   languages?: string[];
   modes: string[];
   nextAvailable: string;
+  profileStatus?: "draft" | "active" | "suspended";
 }
 
 export interface Session {
@@ -26,6 +27,10 @@ export interface Session {
   dateTime: string;
   mode: string;
   status: "confirmed" | "pending" | "completed" | "cancelled";
+  // EFT Bridge
+  referenceId?: string;
+  paymentStatus?: "unpaid" | "pending_verification" | "paid" | "refunded";
+  amount?: number;
 }
 
 export interface Patient {
@@ -52,6 +57,29 @@ export interface VerificationItem {
   rejectionReason?: string;
 }
 
+export interface Transaction {
+  id: string;
+  referenceId: string;
+  clientName: string;
+  therapistName: string;
+  therapistInitials: string;
+  amount: number;
+  serviceFee: number;
+  therapistPayout: number;
+  eftStatus: "pending" | "verified" | "failed";
+  payoutStatus: "unclaimed" | "claimed" | "settled";
+  dateTime: string;
+}
+
+// Namibian banks for EFT payouts
+export const namibianBanks = [
+  "Bank Windhoek",
+  "FNB Namibia",
+  "Nedbank Namibia",
+  "Standard Bank Namibia",
+  "Trustco Bank",
+];
+
 export const therapists: Therapist[] = [
   {
     id: "1",
@@ -71,6 +99,7 @@ export const therapists: Therapist[] = [
     languages: ["English", "Afrikaans"],
     modes: ["Video Call", "In-Person"],
     nextAvailable: "Tomorrow, 09:00",
+    profileStatus: "active",
   },
   {
     id: "2",
@@ -90,6 +119,7 @@ export const therapists: Therapist[] = [
     languages: ["English", "Oshiwambo"],
     modes: ["Video Call", "Phone Call"],
     nextAvailable: "Thu, 10:30",
+    profileStatus: "active",
   },
   {
     id: "3",
@@ -109,6 +139,7 @@ export const therapists: Therapist[] = [
     languages: ["English", "Oshiwambo"],
     modes: ["Video Call", "In-Person"],
     nextAvailable: "Today, 14:00",
+    profileStatus: "active",
   },
   {
     id: "4",
@@ -128,6 +159,7 @@ export const therapists: Therapist[] = [
     languages: ["English"],
     modes: ["Video Call"],
     nextAvailable: "Fri, 08:00",
+    profileStatus: "draft",
   },
   {
     id: "5",
@@ -147,6 +179,7 @@ export const therapists: Therapist[] = [
     languages: ["English", "Silozi"],
     modes: ["Video Call", "Phone Call"],
     nextAvailable: "Next Mon, 11:00",
+    profileStatus: "draft",
   },
   {
     id: "6",
@@ -166,6 +199,7 @@ export const therapists: Therapist[] = [
     languages: ["English", "German"],
     modes: ["Video Call", "In-Person"],
     nextAvailable: "Wed, 15:00",
+    profileStatus: "active",
   },
 ];
 
@@ -178,6 +212,9 @@ export const sessions: Session[] = [
     dateTime: "Today, 14:00 (WAT)",
     mode: "Video Call",
     status: "confirmed",
+    referenceId: "BM-10291",
+    paymentStatus: "paid",
+    amount: 900,
   },
   {
     id: "2",
@@ -187,6 +224,9 @@ export const sessions: Session[] = [
     dateTime: "Thu, 10:30 (WAT)",
     mode: "In-Person",
     status: "pending",
+    referenceId: "BM-10292",
+    paymentStatus: "pending_verification",
+    amount: 850,
   },
   {
     id: "3",
@@ -196,6 +236,9 @@ export const sessions: Session[] = [
     dateTime: "Fri, 15:00 (WAT)",
     mode: "Video Call",
     status: "pending",
+    referenceId: "BM-10293",
+    paymentStatus: "unpaid",
+    amount: 950,
   },
   {
     id: "4",
@@ -205,6 +248,9 @@ export const sessions: Session[] = [
     dateTime: "Last Mon, 08:00 (WAT)",
     mode: "Video Call",
     status: "completed",
+    referenceId: "BM-10288",
+    paymentStatus: "paid",
+    amount: 680,
   },
 ];
 
@@ -298,6 +344,75 @@ export const verificationQueue: VerificationItem[] = [
     specialty: "Couples & Relationship Therapy",
     submittedAt: "Reviewed Apr 20",
     status: "approved",
+  },
+];
+
+// Admin financial transactions (EFT reconciliation)
+export const transactions: Transaction[] = [
+  {
+    id: "1",
+    referenceId: "BM-10291",
+    clientName: "John Doe",
+    therapistName: "Dr. S. Shikongo",
+    therapistInitials: "SS",
+    amount: 900,
+    serviceFee: 45,
+    therapistPayout: 855,
+    eftStatus: "verified",
+    payoutStatus: "settled",
+    dateTime: "2 days ago",
+  },
+  {
+    id: "2",
+    referenceId: "BM-10292",
+    clientName: "John Doe",
+    therapistName: "Dr. Martha Kandjii",
+    therapistInitials: "MK",
+    amount: 850,
+    serviceFee: 42,
+    therapistPayout: 808,
+    eftStatus: "pending",
+    payoutStatus: "unclaimed",
+    dateTime: "Today",
+  },
+  {
+    id: "3",
+    referenceId: "BM-10290",
+    clientName: "Lisa Mumbua",
+    therapistName: "Dr. Martha Kandjii",
+    therapistInitials: "MK",
+    amount: 850,
+    serviceFee: 42,
+    therapistPayout: 808,
+    eftStatus: "verified",
+    payoutStatus: "claimed",
+    dateTime: "3 days ago",
+  },
+  {
+    id: "4",
+    referenceId: "BM-10289",
+    clientName: "Peter Kaurimuje",
+    therapistName: "Dr. V. Namupala",
+    therapistInitials: "VN",
+    amount: 720,
+    serviceFee: 36,
+    therapistPayout: 684,
+    eftStatus: "verified",
+    payoutStatus: "settled",
+    dateTime: "5 days ago",
+  },
+  {
+    id: "5",
+    referenceId: "BM-10293",
+    clientName: "Aina Nangolo",
+    therapistName: "Dr. T. Ndlovu",
+    therapistInitials: "TN",
+    amount: 950,
+    serviceFee: 47,
+    therapistPayout: 903,
+    eftStatus: "pending",
+    payoutStatus: "unclaimed",
+    dateTime: "Today",
   },
 ];
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppStore, type ViewId } from "@/stores/app-store";
-import { patients, sessions, type Patient } from "@/components/betterminds/data";
+import { patients, sessions, transactions, type Patient } from "@/components/betterminds/data";
 import { getEmergencyWhatsAppUrl } from "@/lib/emergency";
 import { Logo } from "@/components/betterminds/logo";
 import { motion, AnimatePresence } from "framer-motion";
@@ -22,6 +22,7 @@ import {
   Plus,
   Send,
   ArrowRight,
+  ArrowLeft,
   Award,
   MessageCircle,
   Star,
@@ -29,6 +30,11 @@ import {
   Globe,
   Heart,
   Stethoscope,
+  Wallet,
+  Banknote,
+  TrendingUp,
+  Building2,
+  Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -49,6 +55,7 @@ const navItems: { id: ViewId; label: string; icon: React.ElementType }[] = [
   { id: "patients", label: "Consulting List", icon: Users },
   { id: "schedule", label: "Schedule", icon: CalendarDays },
   { id: "notes", label: "Clinical Notes", icon: FileText },
+  { id: "earnings", label: "Earnings", icon: Wallet },
   { id: "profile", label: "Verification", icon: ShieldCheck },
 ];
 
@@ -70,7 +77,7 @@ const modeIcons: Record<string, React.ElementType> = {
 
 // ─── Therapist Sidebar ───────────────────────────────────────
 function TherapistSidebar() {
-  const { therapistView, setTherapistView } = useAppStore();
+  const { therapistView, setTherapistView, setActiveRole } = useAppStore();
 
   return (
     <aside className="hidden md:flex w-64 lg:w-72 bg-white border-r border-terra/5 flex-col sticky top-0 h-screen z-50">
@@ -118,9 +125,24 @@ function TherapistSidebar() {
           rel="noopener noreferrer"
           className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-terra/5 text-terra hover:bg-terra/10 transition-colors"
         >
-          <Phone className="w-4 h-4" />
+          <Phone className="w-4 h-4" strokeWidth={1.5} />
           <span className="text-xs font-medium">Emergency WhatsApp</span>
         </a>
+      </div>
+
+      {/* Switch Portal */}
+      <div className="px-6 mb-2">
+        <button
+          onClick={() => {
+            setActiveRole(null);
+            useAppStore.getState().setPhase("role-select");
+            useAppStore.getState().setOnboardingComplete(false);
+          }}
+          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-ink/30 hover:text-terra hover:bg-terra/5 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+          <span className="text-[10px] font-bold uppercase tracking-widest">Switch Portal</span>
+        </button>
       </div>
 
       {/* Therapist Profile */}
@@ -183,7 +205,9 @@ function TherapistMobileTabBar() {
                     ? "Schedule"
                     : item.id === "notes"
                       ? "Notes"
-                      : "Profile"}
+                      : item.id === "earnings"
+                        ? "Earn"
+                        : "Profile"}
               </span>
             </button>
           );
@@ -218,7 +242,7 @@ function PatientCard({
       {/* New Patient Banner */}
       {isNew && (
         <div className="bg-terra/5 px-6 py-2.5 flex items-center gap-2 border-b border-terra/10">
-          <AlertCircle className="w-3.5 h-3.5 text-terra" />
+          <AlertCircle className="w-3.5 h-3.5 text-terra" strokeWidth={1.5} />
           <span className="text-[10px] font-bold uppercase tracking-widest text-terra">
             New patient request
           </span>
@@ -319,14 +343,14 @@ function PatientCard({
                 <Button
                   className="bg-terra hover:bg-terra-dark text-cream px-6 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-bold"
                 >
-                  <Video className="w-3.5 h-3.5 mr-2" />
+                  <Video className="w-3.5 h-3.5 mr-2" strokeWidth={1.5} />
                   Start Session
                 </Button>
                 <Button
                   variant="outline"
                   className="border-terra/10 text-terra hover:bg-terra/5 px-6 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-bold"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 mr-2" />
+                  <MessageCircle className="w-3.5 h-3.5 mr-2" strokeWidth={1.5} />
                   Message
                 </Button>
               </div>
@@ -368,7 +392,7 @@ function PatientsView() {
           </p>
         </div>
         <Button className="bg-terra hover:bg-terra-dark text-cream px-6 py-3 rounded-full text-[10px] uppercase tracking-widest font-bold gap-2 self-start md:self-auto">
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" strokeWidth={1.5} />
           Add Patient
         </Button>
       </div>
@@ -377,7 +401,7 @@ function PatientsView() {
       {newPatients.length > 0 && (
         <div>
           <h3 className="font-display text-lg font-semibold mb-4 flex items-center gap-2 text-terra">
-            <AlertCircle className="w-5 h-5" />
+            <AlertCircle className="w-5 h-5" strokeWidth={1.5} />
             New Patient Requests
           </h3>
           <div className="space-y-3">
@@ -397,7 +421,7 @@ function PatientsView() {
       {activePatients.length > 0 && (
         <div>
           <h3 className="font-display text-lg font-semibold mb-4 flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-sage" />
+            <CheckCircle2 className="w-5 h-5 text-sage" strokeWidth={1.5} />
             Active Patients
           </h3>
           <div className="space-y-3">
@@ -417,7 +441,7 @@ function PatientsView() {
       {pausedPatients.length > 0 && (
         <div>
           <h3 className="font-display text-lg font-semibold mb-4 flex items-center gap-2 text-ink/40">
-            <Circle className="w-5 h-5" />
+            <Circle className="w-5 h-5" strokeWidth={1.5} />
             Paused
           </h3>
           <div className="space-y-3">
@@ -435,7 +459,7 @@ function PatientsView() {
 
       {/* Trust Banner */}
       <div className="bg-terra/5 rounded-2xl p-6 border border-terra/5 flex flex-col md:flex-row gap-4 md:items-center">
-        <ShieldCheck className="w-6 h-6 text-terra shrink-0" />
+        <ShieldCheck className="w-6 h-6 text-terra shrink-0" strokeWidth={1.5} />
         <p className="text-xs md:text-sm text-terra/80 leading-relaxed font-light">
           All patient data is governed by the <strong>Namibia Data Protection Act 2020</strong>.
           Sessions are end-to-end encrypted.
@@ -447,11 +471,17 @@ function PatientsView() {
 
 // ─── Schedule View ───────────────────────────────────────────
 function ScheduleView() {
+  const [claimedSessionIds, setClaimedSessionIds] = useState<Set<string>>(new Set());
+
   const todaySessions = sessions.filter(
     (s) => s.status === "confirmed" || s.status === "pending"
   );
 
   const completedSessions = sessions.filter((s) => s.status === "completed");
+
+  const handleClaimPayout = useCallback((sessionId: string) => {
+    setClaimedSessionIds((prev) => new Set(prev).add(sessionId));
+  }, []);
 
   return (
     <motion.div
@@ -486,7 +516,7 @@ function ScheduleView() {
       <div className="bg-white rounded-2xl border border-terra/5 overflow-hidden">
         <div className="p-6 md:p-8 border-b border-terra/5">
           <h3 className="font-display text-lg font-semibold flex items-center gap-2">
-            <CalendarDays className="w-5 h-5 text-terra" />
+            <CalendarDays className="w-5 h-5 text-terra" strokeWidth={1.5} />
             Today&apos;s Appointments
           </h3>
         </div>
@@ -549,11 +579,11 @@ function ScheduleView() {
                     {/* Session Meta */}
                     <div className="flex flex-wrap items-center gap-4 mt-4 py-3 px-4 bg-cream/30 rounded-xl">
                       <div className="flex items-center gap-2 text-xs text-ink/60 font-light">
-                        <Clock className="w-3.5 h-3.5 text-terra/60" />
+                        <Clock className="w-3.5 h-3.5 text-terra/60" strokeWidth={1.5} />
                         {time}
                       </div>
                       <div className="flex items-center gap-2 text-xs text-ink/60 font-light">
-                        <ModeIcon className="w-3.5 h-3.5 text-terra/60" />
+                        <ModeIcon className="w-3.5 h-3.5 text-terra/60" strokeWidth={1.5} />
                         {session.mode}
                       </div>
                     </div>
@@ -562,7 +592,7 @@ function ScheduleView() {
                     {isConfirmed && (
                       <div className="mt-4">
                         <Button className="bg-terra hover:bg-terra-dark text-cream px-8 py-3 rounded-full text-[10px] uppercase tracking-widest font-bold gap-2">
-                          <Video className="w-4 h-4" />
+                          <Video className="w-4 h-4" strokeWidth={1.5} />
                           Start Session
                         </Button>
                       </div>
@@ -575,7 +605,7 @@ function ScheduleView() {
 
           {todaySessions.length === 0 && (
             <div className="p-12 text-center">
-              <CalendarDays className="w-12 h-12 text-terra/20 mx-auto mb-4" />
+              <CalendarDays className="w-12 h-12 text-terra/20 mx-auto mb-4" strokeWidth={1.5} />
               <p className="font-display text-lg font-semibold text-ink/30">
                 No appointments today
               </p>
@@ -590,18 +620,21 @@ function ScheduleView() {
       {/* Completed Sessions */}
       {completedSessions.length > 0 && (
         <div className="bg-white rounded-2xl border border-terra/5 overflow-hidden">
-          <div className="p-6 md:p-8 border-b border-terra/5">
+          <div className="p-6 md:p-8 border-b border-terra/5 flex items-center justify-between">
             <h3 className="font-display text-lg font-semibold text-ink/40">
               Recently Completed
             </h3>
+            <span className="bg-terra/5 text-terra text-[9px] font-bold uppercase px-2.5 py-1 rounded-full">
+              Claim Payouts
+            </span>
           </div>
           <div className="divide-y divide-terra/5">
             {completedSessions.map((session) => {
-              const ModeIcon = modeIcons[session.mode] || Video;
+              const isClaimed = claimedSessionIds.has(session.id);
               return (
                 <div
                   key={session.id}
-                  className="p-5 md:p-6 opacity-50"
+                  className={`p-5 md:p-6 ${isClaimed ? "opacity-50" : ""}`}
                 >
                   <div className="flex items-center gap-4">
                     <div className="w-10 h-10 bg-cream/50 rounded-full flex items-center justify-center text-xs font-bold text-ink/30 border border-terra/5">
@@ -615,9 +648,26 @@ function ScheduleView() {
                         {session.dateTime} &middot; {session.mode}
                       </p>
                     </div>
-                    <span className="bg-ink/5 text-ink/40 text-[9px] font-bold uppercase px-2.5 py-1 rounded-full">
-                      Completed
-                    </span>
+                    <div className="flex items-center gap-3">
+                      {session.amount && (
+                        <span className="text-sm font-semibold text-ink/50">
+                          N$ {session.amount.toLocaleString()}
+                        </span>
+                      )}
+                      {isClaimed ? (
+                        <span className="bg-amber-50 text-amber-700 text-[9px] font-bold uppercase px-2.5 py-1 rounded-full">
+                          Claimed
+                        </span>
+                      ) : (
+                        <Button
+                          onClick={() => handleClaimPayout(session.id)}
+                          className="bg-terra hover:bg-terra-dark text-cream px-4 py-2 rounded-full text-[9px] uppercase tracking-widest font-bold"
+                        >
+                          <Banknote className="w-3.5 h-3.5 mr-1.5" strokeWidth={1.5} />
+                          Claim
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -718,7 +768,7 @@ function ClinicalNotesView() {
           {/* Patient Selector */}
           <div className="bg-white rounded-2xl border border-terra/5 p-6">
             <h3 className="font-display text-sm font-semibold mb-3 flex items-center gap-2 text-ink/60">
-              <Users className="w-4 h-4 text-terra" />
+              <Users className="w-4 h-4 text-terra" strokeWidth={1.5} />
               Select Patient
             </h3>
             <Select value={selectedPatient} onValueChange={setSelectedPatient}>
@@ -768,7 +818,7 @@ function ClinicalNotesView() {
           <div className="bg-white rounded-2xl border border-terra/5 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-display text-sm font-semibold flex items-center gap-2 text-ink/60">
-                <FileText className="w-4 h-4 text-terra" />
+                <FileText className="w-4 h-4 text-terra" strokeWidth={1.5} />
                 Write Note
               </h3>
               <span className="text-[9px] uppercase tracking-widest font-bold text-ink/20">
@@ -795,7 +845,7 @@ function ClinicalNotesView() {
                     exit={{ opacity: 0 }}
                     className="text-[10px] font-bold text-sage flex items-center gap-1"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                     Clinical Note saved
                   </motion.span>
                 )}
@@ -804,7 +854,7 @@ function ClinicalNotesView() {
                   disabled={!clinicalNote.trim()}
                   className="bg-terra hover:bg-terra-dark text-cream px-8 py-3 rounded-full text-[10px] uppercase tracking-widest font-bold gap-2 disabled:opacity-40"
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-3.5 h-3.5" strokeWidth={1.5} />
                   Save Note
                 </Button>
               </div>
@@ -813,7 +863,7 @@ function ClinicalNotesView() {
 
           {/* Privacy Notice */}
           <div className="bg-terra/5 rounded-2xl p-4 flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-terra shrink-0" />
+            <ShieldCheck className="w-5 h-5 text-terra shrink-0" strokeWidth={1.5} />
             <p className="text-[11px] text-terra/70 font-light leading-relaxed">
               All clinical notes are encrypted at rest and in transit. Data governed by the{" "}
               <strong>Namibia Data Protection Act 2020</strong>.
@@ -825,7 +875,7 @@ function ClinicalNotesView() {
         <div className="lg:col-span-5 space-y-6">
           <div className="bg-white rounded-2xl border border-terra/5 p-6">
             <h3 className="font-display text-lg font-semibold mb-4 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-terra" />
+              <Clock className="w-5 h-5 text-terra" strokeWidth={1.5} />
               Recent Notes
             </h3>
             <div className="space-y-3 max-h-96 overflow-y-auto">
@@ -858,7 +908,7 @@ function ClinicalNotesView() {
                         <span className="text-[9px] font-bold uppercase tracking-widest">
                           View
                         </span>
-                        <ArrowRight className="w-3 h-3" />
+                        <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
@@ -867,6 +917,255 @@ function ClinicalNotesView() {
             </div>
           </div>
         </div>
+      </div>
+    </motion.div>
+  );
+}
+
+// ─── Earnings View ────────────────────────────────────────────
+function EarningsView() {
+  const [claimedIds, setClaimedIds] = useState<Set<string>>(new Set());
+
+  // Calculate earnings summary
+  const myTransactions = transactions.filter(
+    (t) => t.therapistInitials === "MK"
+  );
+
+  const totalEarnings = myTransactions.reduce((sum, t) => sum + t.therapistPayout, 0);
+  const pendingPayouts = myTransactions
+    .filter((t) => t.payoutStatus === "claimed")
+    .reduce((sum, t) => sum + t.therapistPayout, 0);
+  const availableToClaim = myTransactions
+    .filter((t) => t.payoutStatus === "unclaimed" && !claimedIds.has(t.id))
+    .reduce((sum, t) => sum + t.therapistPayout, 0);
+  const settledTotal = myTransactions
+    .filter((t) => t.payoutStatus === "settled")
+    .reduce((sum, t) => sum + t.therapistPayout, 0);
+
+  const handleClaim = useCallback((id: string) => {
+    setClaimedIds((prev) => new Set(prev).add(id));
+  }, []);
+
+  const payoutStatusConfig: Record<string, { bg: string; text: string; label: string }> = {
+    unclaimed: { bg: "bg-terra/10", text: "text-terra", label: "Unclaimed" },
+    claimed: { bg: "bg-amber-50", text: "text-amber-700", label: "Claimed" },
+    settled: { bg: "bg-sage/10", text: "text-sage", label: "Settled" },
+  };
+
+  const eftStatusConfig: Record<string, { bg: string; text: string; label: string }> = {
+    pending: { bg: "bg-terra/10", text: "text-terra", label: "EFT Pending" },
+    verified: { bg: "bg-sage/10", text: "text-sage", label: "EFT Verified" },
+    failed: { bg: "bg-destructive/10", text: "text-destructive", label: "EFT Failed" },
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+      className="space-y-8"
+    >
+      {/* Header */}
+      <div>
+        <h2 className="font-display text-3xl md:text-4xl font-semibold text-terra italic">
+          Earnings & <span className="terra-underline">Payouts</span>
+        </h2>
+        <p className="text-ink/50 mt-2 font-light text-sm">
+          Track your session earnings and claim payouts
+        </p>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.1, duration: 0.3 }}
+          className="bg-white rounded-2xl p-6 border border-terra/5"
+        >
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-terra/10 flex items-center justify-center">
+              <TrendingUp className="w-5 h-5 text-terra" strokeWidth={1.5} />
+            </div>
+            <p className="text-[9px] uppercase tracking-widest font-bold text-ink/30">
+              This Month
+            </p>
+          </div>
+          <p className="font-display text-3xl font-semibold text-terra">
+            N$ {totalEarnings.toLocaleString()}
+          </p>
+          <p className="text-[10px] text-ink/30 font-light mt-1">
+            Total earnings this month
+          </p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.2, duration: 0.3 }}
+          className="bg-white rounded-2xl p-6 border border-terra/5"
+        >
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center">
+              <Clock className="w-5 h-5 text-amber-600" strokeWidth={1.5} />
+            </div>
+            <p className="text-[9px] uppercase tracking-widest font-bold text-ink/30">
+              Pending
+            </p>
+          </div>
+          <p className="font-display text-3xl font-semibold text-amber-700">
+            N$ {pendingPayouts.toLocaleString()}
+          </p>
+          <p className="text-[10px] text-ink/30 font-light mt-1">
+            Claimed, not yet settled
+          </p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.3, duration: 0.3 }}
+          className="bg-white rounded-2xl p-6 border border-terra/5"
+        >
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-sage/10 flex items-center justify-center">
+              <Banknote className="w-5 h-5 text-sage" strokeWidth={1.5} />
+            </div>
+            <p className="text-[9px] uppercase tracking-widest font-bold text-ink/30">
+              Available
+            </p>
+          </div>
+          <p className="font-display text-3xl font-semibold text-sage">
+            N$ {availableToClaim.toLocaleString()}
+          </p>
+          <p className="text-[10px] text-ink/30 font-light mt-1">
+            Ready to claim
+          </p>
+        </motion.div>
+      </div>
+
+      {/* Payout Schedule Info */}
+      <div className="bg-terra/5 rounded-2xl p-6 border border-terra/5 flex flex-col md:flex-row gap-4 md:items-center">
+        <Clock className="w-5 h-5 text-terra shrink-0" strokeWidth={1.5} />
+        <div>
+          <p className="text-sm font-medium text-terra">Weekly Payout Schedule</p>
+          <p className="text-xs text-terra/70 font-light mt-1">
+            Claims submitted by Friday 17:00 WAT are settled by the following Wednesday via EFT to your bank account.
+          </p>
+        </div>
+      </div>
+
+      {/* Transactions List */}
+      <div className="bg-white rounded-2xl border border-terra/5 overflow-hidden">
+        <div className="p-6 md:p-8 border-b border-terra/5">
+          <h3 className="font-display text-lg font-semibold flex items-center gap-2">
+            <Wallet className="w-5 h-5 text-terra" strokeWidth={1.5} />
+            Recent Transactions
+          </h3>
+        </div>
+
+        <div className="divide-y divide-terra/5">
+          {myTransactions.map((tx, i) => {
+            const effectivePayoutStatus = claimedIds.has(tx.id) ? "claimed" : tx.payoutStatus;
+            const payoutConf = payoutStatusConfig[effectivePayoutStatus];
+            const eftConf = eftStatusConfig[tx.eftStatus];
+            const isClaimable = tx.payoutStatus === "unclaimed" && !claimedIds.has(tx.id);
+
+            return (
+              <motion.div
+                key={tx.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.08, duration: 0.3 }}
+                className="p-5 md:p-6"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  {/* Avatar & Info */}
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-cream flex items-center justify-center text-xs font-bold text-terra border border-terra/10 shrink-0">
+                      {tx.therapistInitials}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold truncate">
+                        {tx.clientName}
+                      </p>
+                      <p className="text-[10px] text-ink/40 font-light">
+                        Ref: {tx.referenceId} &middot; {tx.dateTime}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Amount & Status */}
+                  <div className="flex items-center gap-4 shrink-0">
+                    <div className="text-right">
+                      <p className="text-sm font-semibold">
+                        N$ {tx.therapistPayout.toLocaleString()}
+                      </p>
+                      <p className="text-[9px] text-ink/30 font-light">
+                        Session N$ {tx.amount} &middot; Fee N$ {tx.serviceFee}
+                      </p>
+                    </div>
+
+                    <span className={`${payoutConf.bg} ${payoutConf.text} text-[9px] font-bold uppercase px-2.5 py-1 rounded-full whitespace-nowrap`}>
+                      {payoutConf.label}
+                    </span>
+
+                    {isClaimable && (
+                      <Button
+                        onClick={() => handleClaim(tx.id)}
+                        className="bg-terra hover:bg-terra-dark text-cream px-4 py-2 rounded-full text-[9px] uppercase tracking-widest font-bold"
+                      >
+                        Claim
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                {/* EFT Status Row */}
+                <div className="flex items-center gap-2 mt-3 pl-13">
+                  <span className={`${eftConf.bg} ${eftConf.text} text-[8px] font-bold uppercase px-2 py-0.5 rounded-full`}>
+                    {eftConf.label}
+                  </span>
+                  {effectivePayoutStatus === "claimed" && (
+                    <span className="text-[9px] text-ink/30 font-light">
+                      Settles next Wednesday
+                    </span>
+                  )}
+                  {effectivePayoutStatus === "settled" && (
+                    <span className="text-[9px] text-ink/30 font-light">
+                      Deposited to Bank Windhoek ****4821
+                    </span>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Settled Summary */}
+      <div className="bg-white rounded-2xl border border-terra/5 p-6">
+        <h4 className="font-display font-semibold mb-3 italic text-terra flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4" strokeWidth={1.5} />
+          Settled This Month
+        </h4>
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-ink/50 font-light">
+            Total settled to your bank account
+          </p>
+          <p className="font-display text-xl font-semibold text-sage">
+            N$ {settledTotal.toLocaleString()}
+          </p>
+        </div>
+      </div>
+
+      {/* Privacy Notice */}
+      <div className="bg-terra/5 rounded-2xl p-4 flex items-center gap-3">
+        <ShieldCheck className="w-5 h-5 text-terra shrink-0" strokeWidth={1.5} />
+        <p className="text-[11px] text-terra/70 font-light leading-relaxed">
+          All financial data is encrypted and governed by the{" "}
+          <strong>Namibia Data Protection Act 2020</strong>. Bank details are never shared with clients.
+        </p>
       </div>
     </motion.div>
   );
@@ -906,7 +1205,7 @@ function ProfileView() {
           <div className="relative z-10 text-center">
             {/* Verified Icon */}
             <div className="w-20 h-20 mx-auto bg-terra/10 rounded-full flex items-center justify-center mb-5">
-              <ShieldCheck className="w-10 h-10 text-terra" />
+              <ShieldCheck className="w-10 h-10 text-terra" strokeWidth={1.5} />
             </div>
 
             <h3 className="font-display text-2xl md:text-3xl font-semibold text-terra">
@@ -918,7 +1217,7 @@ function ProfileView() {
 
             {/* HPCNA Number */}
             <div className="mt-6 inline-flex items-center gap-2 bg-terra/5 px-6 py-3 rounded-full">
-              <Award className="w-4 h-4 text-terra" />
+              <Award className="w-4 h-4 text-terra" strokeWidth={1.5} />
               <span className="text-sm font-semibold text-terra">
                 HPCNA-PSY-2020-0087
               </span>
@@ -946,41 +1245,41 @@ function ProfileView() {
         {/* Professional Details */}
         <div className="bg-white rounded-2xl border border-terra/5 p-6 mt-6">
           <h4 className="font-display font-semibold mb-4 italic text-terra flex items-center gap-2">
-            <Stethoscope className="w-4 h-4" />
+            <Stethoscope className="w-4 h-4" strokeWidth={1.5} />
             Professional Information
           </h4>
           <div className="space-y-4">
             <div className="flex items-center justify-between py-3 border-b border-terra/5">
               <div className="flex items-center gap-3">
-                <Briefcase className="w-4 h-4 text-ink/30" />
+                <Briefcase className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
                 <span className="text-sm font-light">Title</span>
               </div>
               <span className="text-sm font-medium">Clinical Specialist</span>
             </div>
             <div className="flex items-center justify-between py-3 border-b border-terra/5">
               <div className="flex items-center gap-3">
-                <Star className="w-4 h-4 text-ink/30" />
+                <Star className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
                 <span className="text-sm font-light">Experience</span>
               </div>
               <span className="text-sm font-medium">15 Years</span>
             </div>
             <div className="flex items-center justify-between py-3 border-b border-terra/5">
               <div className="flex items-center gap-3">
-                <MapPin className="w-4 h-4 text-ink/30" />
+                <MapPin className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
                 <span className="text-sm font-light">Location</span>
               </div>
               <span className="text-sm font-medium">Windhoek</span>
             </div>
             <div className="flex items-center justify-between py-3 border-b border-terra/5">
               <div className="flex items-center gap-3">
-                <Globe className="w-4 h-4 text-ink/30" />
+                <Globe className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
                 <span className="text-sm font-light">Languages</span>
               </div>
               <span className="text-sm font-medium">English, Afrikaans</span>
             </div>
             <div className="flex items-center justify-between py-3">
               <div className="flex items-center gap-3">
-                <Heart className="w-4 h-4 text-ink/30" />
+                <Heart className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
                 <span className="text-sm font-light">Session Modes</span>
               </div>
               <div className="flex items-center gap-2">
@@ -998,7 +1297,7 @@ function ProfileView() {
         {/* Rating */}
         <div className="bg-white rounded-2xl border border-terra/5 p-6 mt-4">
           <h4 className="font-display font-semibold mb-4 italic text-terra flex items-center gap-2">
-            <Star className="w-4 h-4" />
+            <Star className="w-4 h-4" strokeWidth={1.5} />
             Patient Reviews
           </h4>
           <div className="flex items-center gap-4">
@@ -1043,6 +1342,60 @@ function ProfileView() {
           </div>
         </div>
 
+        {/* Banking Details */}
+        <div className="bg-white rounded-2xl border border-terra/5 p-6 mt-4">
+          <h4 className="font-display font-semibold mb-4 italic text-terra flex items-center gap-2">
+            <Building2 className="w-4 h-4" strokeWidth={1.5} />
+            Banking Details
+          </h4>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between py-3 border-b border-terra/5">
+              <div className="flex items-center gap-3">
+                <Building2 className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
+                <span className="text-sm font-light">Bank</span>
+              </div>
+              <span className="text-sm font-medium">Bank Windhoek</span>
+            </div>
+            <div className="flex items-center justify-between py-3 border-b border-terra/5">
+              <div className="flex items-center gap-3">
+                <Lock className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
+                <span className="text-sm font-light">Account Number</span>
+              </div>
+              <span className="text-sm font-medium font-mono">****4821</span>
+            </div>
+            <div className="flex items-center justify-between py-3 border-b border-terra/5">
+              <div className="flex items-center gap-3">
+                <Banknote className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
+                <span className="text-sm font-light">Branch Code</span>
+              </div>
+              <span className="text-sm font-medium font-mono">482172</span>
+            </div>
+            <div className="flex items-center justify-between py-3">
+              <div className="flex items-center gap-3">
+                <Wallet className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
+                <span className="text-sm font-light">Account Type</span>
+              </div>
+              <span className="text-sm font-medium">Current Account</span>
+            </div>
+          </div>
+
+          {/* Update Bank Details */}
+          <div className="mt-6 pt-5 border-t border-terra/5">
+            <h5 className="font-display text-sm font-semibold mb-3 text-ink/60">
+              Update Bank Details
+            </h5>
+            <p className="text-xs text-ink/40 font-light mb-4">
+              Changes require verification before payouts resume. Updates take 2-3 business days.
+            </p>
+            <Button
+              variant="outline"
+              className="border-terra/10 text-terra hover:bg-terra/5 px-6 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-bold"
+            >
+              Update Bank Details
+            </Button>
+          </div>
+        </div>
+
         {/* Emergency WhatsApp */}
         <div className="mt-6">
           <a
@@ -1051,7 +1404,7 @@ function ProfileView() {
             rel="noopener noreferrer"
             className="flex items-center justify-center gap-3 w-full bg-terra hover:bg-terra-dark text-cream px-8 py-4 rounded-full text-sm font-bold uppercase tracking-widest transition-colors"
           >
-            <Phone className="w-5 h-5" />
+            <Phone className="w-5 h-5" strokeWidth={1.5} />
             Emergency WhatsApp Support
           </a>
           <p className="text-[9px] text-ink/20 text-center mt-3 font-light">
@@ -1079,6 +1432,7 @@ function TherapistViewRenderer() {
         {therapistView === "patients" && <PatientsView />}
         {therapistView === "schedule" && <ScheduleView />}
         {therapistView === "notes" && <ClinicalNotesView />}
+        {therapistView === "earnings" && <EarningsView />}
         {therapistView === "profile" && <ProfileView />}
       </motion.div>
     </AnimatePresence>
@@ -1118,7 +1472,7 @@ function TherapistPortal() {
               rel="noopener noreferrer"
               className="text-terra font-medium text-xs hover:underline flex items-center gap-1.5"
             >
-              <Phone className="w-3.5 h-3.5" />
+              <Phone className="w-3.5 h-3.5" strokeWidth={1.5} />
               Emergency Support
             </a>
           </div>
@@ -1132,7 +1486,7 @@ function TherapistPortal() {
         {/* Desktop Footer */}
         <footer className="hidden md:flex items-center justify-between px-12 py-8 border-t border-terra/5 mt-auto">
           <p className="text-[10px] uppercase tracking-widest font-bold text-ink/20">
-            &copy; 2026 BetterMinds Namibia &middot; Cypmur Investments CC
+            &copy; 2026 BetterMinds Namibia &middot; GemsWeb Digital
           </p>
           <div className="flex items-center gap-6">
             <p className="text-[9px] text-ink/20 font-light">

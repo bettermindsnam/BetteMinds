@@ -117,6 +117,25 @@ export function HomeView() {
                 </div>
               </div>
 
+              {/* Payment via EFT */}
+              <div className="flex items-center justify-between bg-cream/50 rounded-xl px-4 py-3 mb-6">
+                <div className="flex items-center gap-2">
+                  {todaySession.paymentStatus === "paid" ? (
+                    <span className="bg-sage text-cream text-[9px] font-bold uppercase px-2 py-0.5 rounded-full">Paid</span>
+                  ) : todaySession.paymentStatus === "pending_verification" ? (
+                    <span className="bg-transparent text-sage text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border border-sage/30">Verifying</span>
+                  ) : (
+                    <span className="bg-terra/10 text-terra text-[9px] font-bold uppercase px-2 py-0.5 rounded-full">Unpaid</span>
+                  )}
+                  <span className="text-xs text-ink/40 font-light">
+                    Payment via EFT • Ref: <span className="font-mono font-medium text-ink/60">{todaySession.referenceId}</span>
+                  </span>
+                </div>
+                {todaySession.amount && (
+                  <span className="text-xs font-semibold text-sage italic">N$ {todaySession.amount}</span>
+                )}
+              </div>
+
               <Button
                 className="w-full md:w-auto bg-sage hover:bg-sage-dark text-cream px-12 py-4 rounded-full font-medium active:scale-95 transition-all shadow-lg shadow-sage/10 text-sm"
                 onClick={() => {}}
@@ -300,6 +319,17 @@ export function HomeView() {
                   >
                     {session.status}
                   </span>
+                  {session.paymentStatus && (
+                    <span className={`text-[7px] font-bold uppercase px-1.5 py-0.5 rounded-full ${
+                      session.paymentStatus === "paid"
+                        ? "bg-sage text-cream"
+                        : session.paymentStatus === "pending_verification"
+                          ? "border border-sage/30 text-sage"
+                          : "bg-terra/10 text-terra"
+                    }`}>
+                      {session.paymentStatus === "pending_verification" ? "verifying" : session.paymentStatus}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>

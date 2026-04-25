@@ -36,7 +36,7 @@ function SettingRow({ icon: Icon, label, description, children }: SettingRowProp
     <div className="flex items-center justify-between py-4 border-b border-sage/5 last:border-b-0">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-xl bg-sage/5 flex items-center justify-center">
-          <Icon className="w-4 h-4 text-sage" />
+          <Icon className="w-4 h-4 text-sage" strokeWidth={1.5} />
         </div>
         <div>
           <span className="text-sm font-medium">{label}</span>
@@ -73,13 +73,13 @@ export function ProfileView() {
               JD
             </div>
             <button className="absolute -bottom-1 -right-1 w-8 h-8 bg-sage text-cream rounded-full flex items-center justify-center shadow-lg hover:bg-sage-dark transition-colors">
-              <Camera className="w-4 h-4" />
+              <Camera className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
           <div>
             <h3 className="font-display text-3xl font-semibold">John Doe</h3>
             <p className="text-sm text-ink/40 font-light mt-1 flex items-center gap-2">
-              <Award className="w-4 h-4 text-sage" />
+              <Award className="w-4 h-4 text-sage" strokeWidth={1.5} />
               Premium Member • Windhoek, Namibia
             </p>
             <div className="flex items-center gap-3 mt-3">
@@ -96,13 +96,13 @@ export function ProfileView() {
         {/* Personal Information */}
         <div className="bg-white rounded-2xl border border-sage/5 p-6 mb-4">
           <h4 className="font-display font-semibold mb-4 italic text-sage flex items-center gap-2">
-            <User className="w-4 h-4" />
+            <User className="w-4 h-4" strokeWidth={1.5} />
             Personal Information
           </h4>
           <div className="space-y-4">
             <div className="flex items-center justify-between py-3 border-b border-sage/5">
               <div className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-ink/30" />
+                <Mail className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
                 <span className="text-sm font-light">
                   {showEmail ? "john.doe@email.com" : "j••••@email.com"}
                 </span>
@@ -112,15 +112,15 @@ export function ProfileView() {
                 className="text-ink/30 hover:text-sage transition-colors"
               >
                 {showEmail ? (
-                  <EyeOff className="w-4 h-4" />
+                  <EyeOff className="w-4 h-4" strokeWidth={1.5} />
                 ) : (
-                  <Eye className="w-4 h-4" />
+                  <Eye className="w-4 h-4" strokeWidth={1.5} />
                 )}
               </button>
             </div>
             <div className="flex items-center justify-between py-3 border-b border-sage/5">
               <div className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-ink/30" />
+                <Phone className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
                 <span className="text-sm font-light">+264 ••••••89</span>
               </div>
               <button className="text-[10px] text-sage font-bold uppercase tracking-widest hover:underline">
@@ -129,7 +129,7 @@ export function ProfileView() {
             </div>
             <div className="flex items-center justify-between py-3">
               <div className="flex items-center gap-3">
-                <MapPin className="w-4 h-4 text-ink/30" />
+                <MapPin className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
                 <span className="text-sm font-light">Windhoek, Namibia</span>
               </div>
               <button className="text-[10px] text-sage font-bold uppercase tracking-widest hover:underline">
@@ -142,7 +142,7 @@ export function ProfileView() {
         {/* Privacy Settings */}
         <div className="bg-white rounded-2xl border border-sage/5 p-6 mb-4">
           <h4 className="font-display font-semibold mb-4 italic text-sage flex items-center gap-2">
-            <Shield className="w-4 h-4" />
+            <Shield className="w-4 h-4" strokeWidth={1.5} />
             Privacy Settings
           </h4>
           <SettingRow
@@ -176,7 +176,7 @@ export function ProfileView() {
         {/* Notification Settings */}
         <div className="bg-white rounded-2xl border border-sage/5 p-6 mb-4">
           <h4 className="font-display font-semibold mb-4 italic text-sage flex items-center gap-2">
-            <Bell className="w-4 h-4" />
+            <Bell className="w-4 h-4" strokeWidth={1.5} />
             Notifications
           </h4>
           <SettingRow
@@ -214,7 +214,7 @@ export function ProfileView() {
         {/* Subscription & Billing */}
         <div className="bg-white rounded-2xl border border-sage/5 p-6 mb-4">
           <h4 className="font-display font-semibold mb-4 italic text-sage flex items-center gap-2">
-            <CreditCard className="w-4 h-4" />
+            <CreditCard className="w-4 h-4" strokeWidth={1.5} />
             Subscription & Billing
           </h4>
           <div className="bg-sage/5 rounded-2xl p-5 mb-4">
@@ -255,29 +255,29 @@ export function ProfileView() {
         {/* Support */}
         <div className="bg-white rounded-2xl border border-sage/5 p-6 mb-4">
           <h4 className="font-display font-semibold mb-4 italic text-sage flex items-center gap-2">
-            <HelpCircle className="w-4 h-4" />
+            <HelpCircle className="w-4 h-4" strokeWidth={1.5} />
             Support
           </h4>
           <button className="flex items-center justify-between w-full py-3 border-b border-sage/5 group">
             <div className="flex items-center gap-3">
-              <HelpCircle className="w-4 h-4 text-ink/30" />
+              <HelpCircle className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
               <span className="text-sm font-light">Help Center</span>
             </div>
-            <ChevronRight className="w-4 h-4 text-ink/20 group-hover:text-sage transition-colors" />
+            <ChevronRight className="w-4 h-4 text-ink/20 group-hover:text-sage transition-colors" strokeWidth={1.5} />
           </button>
           <button className="flex items-center justify-between w-full py-3 border-b border-sage/5 group">
             <div className="flex items-center gap-3">
-              <Shield className="w-4 h-4 text-ink/30" />
+              <Shield className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
               <span className="text-sm font-light">Report a Concern</span>
             </div>
-            <ChevronRight className="w-4 h-4 text-ink/20 group-hover:text-sage transition-colors" />
+            <ChevronRight className="w-4 h-4 text-ink/20 group-hover:text-sage transition-colors" strokeWidth={1.5} />
           </button>
           <button className="flex items-center justify-between w-full py-3 group">
             <div className="flex items-center gap-3">
-              <Globe className="w-4 h-4 text-ink/30" />
+              <Globe className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
               <span className="text-sm font-light">Privacy Policy & Terms</span>
             </div>
-            <ChevronRight className="w-4 h-4 text-ink/20 group-hover:text-sage transition-colors" />
+            <ChevronRight className="w-4 h-4 text-ink/20 group-hover:text-sage transition-colors" strokeWidth={1.5} />
           </button>
         </div>
 
@@ -286,7 +286,7 @@ export function ProfileView() {
           variant="ghost"
           className="w-full text-destructive/60 hover:text-destructive hover:bg-destructive/5 py-4 text-sm font-medium gap-2 mt-2"
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="w-4 h-4" strokeWidth={1.5} />
           Sign Out
         </Button>
       </div>
