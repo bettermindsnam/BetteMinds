@@ -34,6 +34,14 @@ interface AppState {
   setTherapistPortrait: (portrait: string | null) => void;
   therapistRate: string;
   setTherapistRate: (rate: string) => void;
+  therapistSpecialty: string;
+  setTherapistSpecialty: (spec: string) => void;
+  therapistTitle: string;
+  setTherapistTitle: (title: string) => void;
+  therapistCertificate: string | null;
+  setTherapistCertificate: (cert: string | null) => void;
+  therapistCertificateName: string;
+  setTherapistCertificateName: (name: string) => void;
   // E-Office: Payout banking details
   therapistBankName: string;
   setTherapistBankName: (bank: string) => void;
@@ -100,6 +108,14 @@ export const useAppStore = create<AppState>((set) => ({
   setTherapistPortrait: (portrait) => set({ therapistPortrait: portrait }),
   therapistRate: "",
   setTherapistRate: (rate) => set({ therapistRate: rate }),
+  therapistSpecialty: "",
+  setTherapistSpecialty: (spec) => set({ therapistSpecialty: spec }),
+  therapistTitle: "",
+  setTherapistTitle: (title) => set({ therapistTitle: title }),
+  therapistCertificate: null,
+  setTherapistCertificate: (cert) => set({ therapistCertificate: cert }),
+  therapistCertificateName: "",
+  setTherapistCertificateName: (name) => set({ therapistCertificateName: name }),
   therapistBankName: "",
   setTherapistBankName: (bank) => set({ therapistBankName: bank }),
   therapistAccountNumber: "",

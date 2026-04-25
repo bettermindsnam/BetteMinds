@@ -187,3 +187,69 @@ Unresolved Issues / Next Steps:
 - Add session notes and progress tracking for clients
 - Connect to Supabase (MCP configured but not yet integrated)
 - Profile View "Sign Out" button needs to actually reset state (currently just UI)
+
+---
+Task ID: 7
+Agent: Main Agent
+Task: Complete Therapist Onboarding + Documentation Files
+
+Work Log:
+- Added HPCNA certificate upload step (Step 3) to therapist onboarding
+- Added specialty and title dropdowns to Step 2 (HPCNA Credentials)
+- Added Review & Submit step (Step 6) with full summary and NDPA consent
+- Expanded therapist onboarding from 5 to 7 steps
+- Added store fields: therapistSpecialty, therapistTitle, therapistCertificate, therapistCertificateName
+- Fixed StepCounter to use role-aware theme colors (sage/terra/ink dots)
+- Updated totalSteps from 5 to 7 for therapist role
+- Created /home/z/my-project/technical.md with full technical docs + Supabase MCP config
+- Created /home/z/my-project/brand-system.md with complete brand guidelines
+- Created /home/z/my-project/instructions.md with developer setup and contribution guide
+- Lint clean (0 errors), dev server compiling
+
+Stage Summary:
+- Therapist onboarding now complete: HPCNA number + specialty + title → certificate upload → portrait → banking → review & consent → draft under review
+- Certificate upload accepts PDF/JPG/PNG with security notice and NDPA 2020 compliance
+- Review step shows all entered data with masked account number before submission
+- StepCounter progress dots now match the role's theme color
+- Three documentation files created: technical.md, brand-system.md, instructions.md
+- All Supabase MCP configuration and Agent Skills instructions included in docs
+
+---
+Task ID: 4
+Agent: Documentation Agent
+Task: Create Project Documentation Files
+
+Work Log:
+- Created `/home/z/my-project/technical.md` — Main technical documentation with project overview, architecture, tri-portal architecture, database schema, EFT payment bridge, API routes, Supabase MCP configuration, Namibian banks, emergency support, dev commands, and deployment info
+- Created `/home/z/my-project/brand-system.md` — Full brand guidelines document with logotype, colour system (4 colours), typography (Fraunces + Jost), voice guidelines, spacing & radii, photography & icons, and don'ts
+- Created `/home/z/my-project/instructions.md` — Developer instructions with getting started guide, project structure, development rules (brand compliance, component standards, state management, database changes, API routes, adding views), Supabase integration, common tasks, emergency contacts, and credits
+
+Stage Summary:
+- All three documentation files created with complete content as specified
+- technical.md: Architecture, database schema, EFT bridge, API routes, Supabase MCP config
+- brand-system.md: 7-section brand guide (logotype, colour, typography, voice, spacing, photography, don'ts)
+- instructions.md: Full developer onboarding guide with project structure and development rules
+
+---
+Task ID: 2
+Agent: Onboarding Certificate Agent
+Task: Complete Therapist Onboarding with HPCNA Certificate Upload
+
+Work Log:
+- Updated app-store.ts: Added 4 new therapist fields (therapistSpecialty, therapistTitle, therapistCertificate, therapistCertificateName) with setters and defaults
+- Updated onboarding.tsx TherapistOnboarding: Expanded from 5 to 7 steps
+- Step 2 (enhanced): Added Specialty dropdown (10 options) and Title dropdown (5 options) alongside HPCNA number and rate
+- Step 3 (NEW): HPCNA Certificate Upload — card-style dropzone with file preview, security notice (NDPA 2020), disabled Continue until uploaded
+- Step 4 (was Step 3): Portrait Upload — unchanged functionality, renumbered
+- Step 5 (was Step 4): Payout Settings — unchanged functionality, renumbered
+- Step 6 (NEW): Review & Submit — summary card with all entered data (HPCNA, specialty, title, rate, certificate, portrait, bank, account), NDPA consent checkbox, Submit Application button disabled until consent
+- Step 7 (was Step 5): Draft Under Review — updated copy to mention certificate verification, updated "What happens next" step 1 to mention "certificate and license"
+- Updated totalSteps from 5 to 7 for therapist role
+- Lint clean (0 errors), dev server compiling
+
+Stage Summary:
+- Therapist onboarding now 7 steps with certificate upload and review-before-submit flow
+- Certificate upload accepts PDF, JPG, PNG with encrypted storage messaging
+- Review step shows all entered data and requires NDPA consent before submission
+- All existing visual styles preserved (Terra theme, rounded-2xl, Lucide 1.5px stroke, AnimatePresence)
+- BackButton works correctly across all steps

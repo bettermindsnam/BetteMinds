@@ -26,7 +26,8 @@ import { useState } from "react";
 import { namibianBanks } from "./data";
 
 // ─── Step Counter ───
-function StepCounter({ current, total }: { current: number; total: number }) {
+function StepCounter({ current, total, theme = "sage" }: { current: number; total: number; theme?: "sage" | "terra" | "ink" }) {
+  const activeColor = theme === "terra" ? "bg-terra" : theme === "ink" ? "bg-ink" : "bg-sage";
   return (
     <div className="flex items-center gap-3">
       <div className="flex gap-1.5">
@@ -34,7 +35,7 @@ function StepCounter({ current, total }: { current: number; total: number }) {
           <div
             key={i}
             className={`h-1.5 rounded-full transition-all duration-300 ${
-              i < current ? "bg-sage w-6" : "bg-ink/10 w-1.5"
+              i < current ? `${activeColor} w-6` : "bg-ink/10 w-1.5"
             }`}
           />
         ))}
@@ -434,17 +435,23 @@ function ClientOnboarding() {
 }
 
 // ═══════════════════════════════════════════════
-// THERAPIST ONBOARDING (5 Steps + Role Select = 6 total)
+// THERAPIST ONBOARDING (7 Steps + Role Select = 7 total)
 // Step 1: Role Select (shared)
-// Step 2: HPCNA Credentials + Rate
-// Step 3: Portrait Upload
-// Step 4: Payout Settings (Bank Details)
-// Step 5: Draft Mode "Under Review"
+// Step 2: HPCNA Credentials (number + specialty + title + rate)
+// Step 3: HPCNA Certificate Upload
+// Step 4: Portrait Upload
+// Step 5: Payout Settings (Bank Details)
+// Step 6: Review & Submit
+// Step 7: Draft Mode "Under Review"
 // ═══════════════════════════════════════════════
 function TherapistOnboarding() {
   const {
     onboardingStep, setOnboardingStep, setPhase, setOnboardingComplete,
     therapistHpcna, setTherapistHpcna, therapistRate, setTherapistRate,
+    therapistSpecialty, setTherapistSpecialty,
+    therapistTitle, setTherapistTitle,
+    therapistCertificate, setTherapistCertificate,
+    therapistCertificateName, setTherapistCertificateName,
     therapistBankName, setTherapistBankName,
     therapistAccountNumber, setTherapistAccountNumber,
     therapistBranchCode, setTherapistBranchCode,
@@ -452,11 +459,43 @@ function TherapistOnboarding() {
   } = useAppStore();
   const [hpcnaInput, setHpcnaInput] = useState(therapistHpcna);
   const [rateInput, setRateInput] = useState(therapistRate);
+  const [specialtyInput, setSpecialtyInput] = useState(therapistSpecialty);
+  const [titleInput, setTitleInput] = useState(therapistTitle);
+  const [certificatePreview, setCertificatePreview] = useState<string | null>(therapistCertificate);
+  const [certificateFileName, setCertificateFileName] = useState(therapistCertificateName);
   const [portraitPreview, setPortraitPreview] = useState<string | null>(null);
   const [bankInput, setBankInput] = useState(therapistBankName);
   const [accountInput, setAccountInput] = useState(therapistAccountNumber);
   const [branchInput, setBranchInput] = useState(therapistBranchCode);
   const [holderInput, setHolderInput] = useState(therapistAccountHolder);
+  const [ndpaConsent, setNdpaConsent] = useState(false);
+
+  const specialties = [
+    "Clinical Psychology",
+    "Trauma & Family Therapy",
+    "Adolescent Psychology",
+    "Grief & Loss Counseling",
+    "Couples & Relationship Therapy",
+    "Corporate Burnout",
+    "Anxiety Management",
+    "Addiction Counseling",
+    "Neuropsychology",
+    "Geriatric Psychology",
+  ];
+
+  const titles = ["Dr.", "Prof.", "Mr.", "Mrs.", "Ms."];
+
+  const handleCertificateUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCertificatePreview(reader.result as string);
+        setCertificateFileName(file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handlePortraitUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -504,6 +543,36 @@ function TherapistOnboarding() {
               </div>
               <div>
                 <label className="text-[10px] uppercase tracking-widest font-bold text-terra mb-2 block">
+                  Specialty
+                </label>
+                <select
+                  value={specialtyInput}
+                  onChange={(e) => setSpecialtyInput(e.target.value)}
+                  className="w-full bg-white border border-terra/10 rounded p-4 h-14 focus:border-terra font-light text-sm appearance-none cursor-pointer"
+                >
+                  <option value="">Select your specialty</option>
+                  {specialties.map((spec) => (
+                    <option key={spec} value={spec}>{spec}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-widest font-bold text-terra mb-2 block">
+                  Title
+                </label>
+                <select
+                  value={titleInput}
+                  onChange={(e) => setTitleInput(e.target.value)}
+                  className="w-full bg-white border border-terra/10 rounded p-4 h-14 focus:border-terra font-light text-sm appearance-none cursor-pointer"
+                >
+                  <option value="">Select your title</option>
+                  {titles.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-widest font-bold text-terra mb-2 block">
                   Hourly Rate (N$)
                 </label>
                 <Input
@@ -518,9 +587,11 @@ function TherapistOnboarding() {
                 onClick={() => {
                   setTherapistHpcna(hpcnaInput);
                   setTherapistRate(rateInput);
+                  setTherapistSpecialty(specialtyInput);
+                  setTherapistTitle(titleInput);
                   setOnboardingStep(3);
                 }}
-                disabled={!hpcnaInput}
+                disabled={!hpcnaInput || !specialtyInput || !titleInput}
                 className="w-full bg-terra hover:bg-terra-dark text-cream py-4 rounded-full font-medium disabled:opacity-40"
               >
                 Continue
@@ -529,10 +600,76 @@ function TherapistOnboarding() {
           </motion.div>
         )}
 
-        {/* Step 3: Portrait Upload */}
+        {/* Step 3: HPCNA Certificate Upload */}
         {onboardingStep === 3 && (
           <motion.div
             key="therapist-3"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -40 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-col items-center max-w-md w-full text-center"
+          >
+            <h2 className="font-display text-4xl font-semibold mb-6">
+              Upload your <TerraUnderline>certificate.</TerraUnderline>
+            </h2>
+            <p className="text-ink/50 font-light mb-10">
+              We need your HPCNA registration certificate for verification. 
+              All documents are encrypted and only visible to our Admin team.
+            </p>
+
+            {/* Upload area - card-style dropzone */}
+            <label className="w-full cursor-pointer">
+              <div className="w-full bg-white rounded-2xl border-2 border-dashed border-terra/20 p-8 text-center hover:border-terra/40 transition-colors">
+                {certificatePreview ? (
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-sage/10 rounded-xl flex items-center justify-center">
+                      <FileText className="w-6 h-6 text-sage" strokeWidth={1.5} />
+                    </div>
+                    <div className="flex-1 text-left">
+                      <p className="text-sm font-semibold">{certificateFileName}</p>
+                      <p className="text-xs text-ink/40 font-light">HPCNA Certificate • Uploaded</p>
+                    </div>
+                    <Check className="w-5 h-5 text-sage" strokeWidth={1.5} />
+                  </div>
+                ) : (
+                  <>
+                    <Upload className="w-10 h-10 text-terra/30 mx-auto mb-4" strokeWidth={1.5} />
+                    <p className="text-sm font-medium text-ink/60">Drag &amp; drop or click to upload</p>
+                    <p className="text-xs text-ink/30 font-light mt-1">PDF, JPG, or PNG • Max 10MB</p>
+                  </>
+                )}
+                <input type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" onChange={handleCertificateUpload} />
+              </div>
+            </label>
+
+            {/* Security notice */}
+            <div className="w-full bg-terra/5 rounded-2xl p-4 flex items-center gap-3 mt-6">
+              <ShieldCheck className="w-5 h-5 text-terra shrink-0" strokeWidth={1.5} />
+              <p className="text-xs text-terra/80 font-light leading-relaxed">
+                Your certificate is encrypted end-to-end and only visible to our verification team. 
+                Governed by the Namibia Data Protection Act 2020.
+              </p>
+            </div>
+
+            <Button
+              onClick={() => {
+                setTherapistCertificate(certificatePreview);
+                setTherapistCertificateName(certificateFileName);
+                setOnboardingStep(4);
+              }}
+              disabled={!certificatePreview}
+              className="w-full bg-terra hover:bg-terra-dark text-cream py-4 rounded-full font-medium mt-6 disabled:opacity-40"
+            >
+              Continue
+            </Button>
+          </motion.div>
+        )}
+
+        {/* Step 4: Portrait Upload */}
+        {onboardingStep === 4 && (
+          <motion.div
+            key="therapist-4"
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -40 }}
@@ -571,7 +708,7 @@ function TherapistOnboarding() {
               />
             </label>
             <Button
-              onClick={() => setOnboardingStep(4)}
+              onClick={() => setOnboardingStep(5)}
               className="w-full bg-terra hover:bg-terra-dark text-cream py-4 rounded-full font-medium"
             >
               Continue
@@ -579,10 +716,10 @@ function TherapistOnboarding() {
           </motion.div>
         )}
 
-        {/* Step 4: Payout Settings (Bank Details) */}
-        {onboardingStep === 4 && (
+        {/* Step 5: Payout Settings (Bank Details) */}
+        {onboardingStep === 5 && (
           <motion.div
-            key="therapist-4"
+            key="therapist-5"
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -40 }}
@@ -667,7 +804,7 @@ function TherapistOnboarding() {
                   setTherapistAccountNumber(accountInput);
                   setTherapistBranchCode(branchInput);
                   setTherapistAccountHolder(holderInput);
-                  setOnboardingStep(5);
+                  setOnboardingStep(6);
                 }}
                 disabled={!bankInput || !accountInput}
                 className="w-full bg-terra hover:bg-terra-dark text-cream py-4 rounded-full font-medium disabled:opacity-40"
@@ -678,10 +815,83 @@ function TherapistOnboarding() {
           </motion.div>
         )}
 
-        {/* Step 5: Draft Mode "Under Review" */}
-        {onboardingStep === 5 && (
+        {/* Step 6: Review & Submit */}
+        {onboardingStep === 6 && (
           <motion.div
-            key="therapist-5"
+            key="therapist-6"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -40 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-col items-center max-w-md w-full text-center"
+          >
+            <h2 className="font-display text-4xl font-semibold mb-6">
+              Review your <TerraUnderline>application.</TerraUnderline>
+            </h2>
+
+            {/* Summary card */}
+            <div className="w-full bg-white rounded-2xl border border-terra/5 p-6 text-left space-y-4">
+              <div className="flex items-center justify-between py-2 border-b border-terra/5">
+                <span className="text-xs text-ink/40 font-light">HPCNA Number</span>
+                <span className="text-sm font-medium font-mono">{hpcnaInput}</span>
+              </div>
+              <div className="flex items-center justify-between py-2 border-b border-terra/5">
+                <span className="text-xs text-ink/40 font-light">Specialty</span>
+                <span className="text-sm font-medium">{specialtyInput}</span>
+              </div>
+              <div className="flex items-center justify-between py-2 border-b border-terra/5">
+                <span className="text-xs text-ink/40 font-light">Title</span>
+                <span className="text-sm font-medium">{titleInput}</span>
+              </div>
+              <div className="flex items-center justify-between py-2 border-b border-terra/5">
+                <span className="text-xs text-ink/40 font-light">Rate</span>
+                <span className="text-sm font-medium">N$ {rateInput}/hour</span>
+              </div>
+              <div className="flex items-center justify-between py-2 border-b border-terra/5">
+                <span className="text-xs text-ink/40 font-light">Certificate</span>
+                <span className="text-sm font-medium flex items-center gap-2">
+                  <FileText className="w-3.5 h-3.5 text-sage" strokeWidth={1.5} />
+                  {certificateFileName}
+                </span>
+              </div>
+              <div className="flex items-center justify-between py-2 border-b border-terra/5">
+                <span className="text-xs text-ink/40 font-light">Portrait</span>
+                <span className="text-sm font-medium">{portraitPreview ? "Uploaded" : "Not uploaded"}</span>
+              </div>
+              <div className="flex items-center justify-between py-2 border-b border-terra/5">
+                <span className="text-xs text-ink/40 font-light">Bank</span>
+                <span className="text-sm font-medium">{bankInput}</span>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="text-xs text-ink/40 font-light">Account</span>
+                <span className="text-sm font-medium">••••{accountInput.slice(-4)}</span>
+              </div>
+            </div>
+
+            {/* NDPA consent */}
+            <div className="w-full flex items-start gap-3 mt-6">
+              <input type="checkbox" className="mt-1 accent-terra" checked={ndpaConsent} onChange={(e) => setNdpaConsent(e.target.checked)} />
+              <p className="text-xs text-ink/50 font-light leading-relaxed">
+                I consent to BetterMinds verifying my HPCNA registration and processing my data 
+                under the Namibia Data Protection Act 2020. I understand my certificate is only 
+                visible to the verification team.
+              </p>
+            </div>
+
+            <Button
+              onClick={() => setOnboardingStep(7)}
+              disabled={!ndpaConsent}
+              className="w-full bg-terra hover:bg-terra-dark text-cream py-4 rounded-full font-medium mt-6 disabled:opacity-40"
+            >
+              Submit Application
+            </Button>
+          </motion.div>
+        )}
+
+        {/* Step 7: Draft Mode "Under Review" */}
+        {onboardingStep === 7 && (
+          <motion.div
+            key="therapist-7"
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -40 }}
@@ -696,7 +906,7 @@ function TherapistOnboarding() {
               Application <TerraUnderline>received.</TerraUnderline>
             </h2>
             <p className="text-ink/60 font-light leading-relaxed mb-8">
-              Our Admin team will verify your HPCNA status. You can expect a
+              Our Admin team will verify your HPCNA status and certificate. You can expect a
               confirmation within 48 hours.
             </p>
 
@@ -705,7 +915,7 @@ function TherapistOnboarding() {
               <p className="text-[10px] uppercase tracking-widest font-bold text-ink/30 mb-2">What happens next</p>
               <div className="flex items-start gap-3">
                 <div className="w-6 h-6 bg-terra/10 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold text-terra">1</div>
-                <p className="text-sm font-light">HPCNA license cross-referenced with the official registry.</p>
+                <p className="text-sm font-light">HPCNA certificate and license cross-referenced with the official registry.</p>
               </div>
               <div className="flex items-start gap-3">
                 <div className="w-6 h-6 bg-terra/10 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold text-terra">2</div>
@@ -863,7 +1073,7 @@ function AdminOnboarding() {
 export function OnboardingFlow() {
   const { activeRole, onboardingStep, setOnboardingStep, phase, setPhase } = useAppStore();
 
-  const totalSteps = activeRole === "superadmin" ? 3 : activeRole === "therapist" ? 5 : 5;
+  const totalSteps = activeRole === "superadmin" ? 3 : activeRole === "therapist" ? 7 : 5;
 
   const handleBack = () => {
     if (onboardingStep > 2) {
@@ -885,7 +1095,7 @@ export function OnboardingFlow() {
           {phase === "onboarding" && (
             <>
               <BackButton onClick={handleBack} />
-              <StepCounter current={onboardingStep - 1} total={totalSteps - 1} />
+              <StepCounter current={onboardingStep - 1} total={totalSteps - 1} theme={themeColor as "sage" | "terra" | "ink"} />
             </>
           )}
         </div>
