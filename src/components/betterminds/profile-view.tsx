@@ -19,6 +19,7 @@ import {
   MapPin,
   Camera,
   Award,
+  Heart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -51,12 +52,27 @@ function SettingRow({ icon: Icon, label, description, children }: SettingRowProp
 }
 
 export function ProfileView() {
-  const { anonymousMode, setAnonymousMode, dataSharing, setDataSharing, setActiveRole } =
+  const { anonymousMode, setAnonymousMode, dataSharing, setDataSharing, setActiveRole, clientConcerns, clientLanguages } =
     useAppStore();
   const [notifications, setNotifications] = useState(true);
   const [sessionReminders, setSessionReminders] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
   const [showEmail, setShowEmail] = useState(false);
+
+  const langLabelMap: Record<string, string> = {
+    en: "English",
+    os: "Oshiwambo",
+    af: "Afrikaans",
+    her: "Otjiherero",
+    kav: "Rukavango",
+    kw: "Rukwangali",
+    loz: "Silozi",
+    nam: "Damara/Nama",
+    ts: "Setswana",
+    de: "German",
+  };
+
+  const formatConcern = (c: string) => c.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 
   return (
     <motion.div
@@ -135,6 +151,51 @@ export function ProfileView() {
               <button className="text-[10px] text-sage font-bold uppercase tracking-widest hover:underline">
                 Edit
               </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Your Preferences */}
+        <div className="bg-white rounded-2xl border border-sage/5 p-6 mb-4">
+          <h4 className="font-display font-semibold mb-4 italic text-sage flex items-center gap-2">
+            <Heart className="w-4 h-4" strokeWidth={1.5} />
+            Your Preferences
+          </h4>
+          
+          {/* Concerns */}
+          <div className="mb-4">
+            <span className="text-[10px] uppercase tracking-widest font-bold text-ink/30 block mb-2">
+              What matters most
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {clientConcerns.length > 0 ? (
+                clientConcerns.map((concern) => (
+                  <span key={concern} className="bg-sage/5 text-sage text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">
+                    {formatConcern(concern)}
+                  </span>
+                ))
+              ) : (
+                <span className="text-sm text-ink/30 font-light">No concerns selected</span>
+              )}
+            </div>
+          </div>
+          
+          {/* Languages */}
+          <div>
+            <span className="text-[10px] uppercase tracking-widest font-bold text-ink/30 block mb-2">
+              Languages
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {clientLanguages.length > 0 ? (
+                clientLanguages.map((lang) => (
+                  <span key={lang} className="bg-sage/5 text-sage text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                    <Globe className="w-3 h-3" strokeWidth={1.5} />
+                    {langLabelMap[lang] || lang}
+                  </span>
+                ))
+              ) : (
+                <span className="text-sm text-ink/30 font-light">No languages selected</span>
+              )}
             </div>
           </div>
         </div>

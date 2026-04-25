@@ -19,6 +19,7 @@ import {
   FileText,
   CreditCard,
   Landmark,
+  Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -435,14 +436,15 @@ function ClientOnboarding() {
 }
 
 // ═══════════════════════════════════════════════
-// THERAPIST ONBOARDING (7 Steps + Role Select = 7 total)
+// THERAPIST ONBOARDING (8 Steps + Role Select = 8 total)
 // Step 1: Role Select (shared)
 // Step 2: HPCNA Credentials (number + specialty + title + rate)
 // Step 3: HPCNA Certificate Upload
 // Step 4: Portrait Upload
-// Step 5: Payout Settings (Bank Details)
-// Step 6: Review & Submit
-// Step 7: Draft Mode "Under Review"
+// Step 5: Language Selection
+// Step 6: Payout Settings (Bank Details)
+// Step 7: Review & Submit
+// Step 8: Draft Mode "Under Review"
 // ═══════════════════════════════════════════════
 function TherapistOnboarding() {
   const {
@@ -452,6 +454,7 @@ function TherapistOnboarding() {
     therapistTitle, setTherapistTitle,
     therapistCertificate, setTherapistCertificate,
     therapistCertificateName, setTherapistCertificateName,
+    therapistLanguages, setTherapistLanguages,
     therapistBankName, setTherapistBankName,
     therapistAccountNumber, setTherapistAccountNumber,
     therapistBranchCode, setTherapistBranchCode,
@@ -469,6 +472,26 @@ function TherapistOnboarding() {
   const [branchInput, setBranchInput] = useState(therapistBranchCode);
   const [holderInput, setHolderInput] = useState(therapistAccountHolder);
   const [ndpaConsent, setNdpaConsent] = useState(false);
+  const [selectedLangs, setSelectedLangs] = useState<string[]>(therapistLanguages);
+
+  const toggleLang = (id: string) => {
+    setSelectedLangs((prev) =>
+      prev.includes(id) ? prev.filter((l) => l !== id) : [...prev, id]
+    );
+  };
+
+  const therapistLanguageOptions = [
+    { id: "en", label: "English" },
+    { id: "os", label: "Oshiwambo" },
+    { id: "af", label: "Afrikaans" },
+    { id: "her", label: "Otjiherero" },
+    { id: "kav", label: "Rukavango" },
+    { id: "kw", label: "Rukwangali" },
+    { id: "loz", label: "Silozi" },
+    { id: "nam", label: "Damara/Nama" },
+    { id: "ts", label: "Setswana" },
+    { id: "de", label: "German" },
+  ];
 
   const specialties = [
     "Clinical Psychology",
@@ -716,10 +739,55 @@ function TherapistOnboarding() {
           </motion.div>
         )}
 
-        {/* Step 5: Payout Settings (Bank Details) */}
+        {/* Step 5: Language Selection */}
         {onboardingStep === 5 && (
           <motion.div
-            key="therapist-5"
+            key="therapist-5-lang"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -40 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-col items-center max-w-md w-full text-center"
+          >
+            <h2 className="font-display text-4xl font-semibold mb-6">
+              Your <TerraUnderline>languages.</TerraUnderline>
+            </h2>
+            <p className="text-ink/50 font-light mb-2">
+              Select all languages you speak. This helps match you with clients across Namibia.
+            </p>
+            <div className="grid grid-cols-2 gap-4 w-full mt-6">
+              {therapistLanguageOptions.map((l) => (
+                <button
+                  key={l.id}
+                  onClick={() => toggleLang(l.id)}
+                  className={`p-4 rounded-2xl border text-sm transition-all flex items-center gap-3 ${
+                    selectedLangs.includes(l.id)
+                      ? "bg-terra/10 border-terra/30 text-terra font-medium"
+                      : "bg-white border-terra/10 text-ink/60 hover:border-terra/20 font-light"
+                  }`}
+                >
+                  <Globe className="w-4 h-4 opacity-50" strokeWidth={1.5} />
+                  {l.label}
+                </button>
+              ))}
+            </div>
+            <Button
+              onClick={() => {
+                setTherapistLanguages(selectedLangs);
+                setOnboardingStep(6);
+              }}
+              disabled={selectedLangs.length === 0}
+              className="w-full bg-terra hover:bg-terra-dark text-cream py-4 rounded-full font-medium mt-8 disabled:opacity-40"
+            >
+              Continue
+            </Button>
+          </motion.div>
+        )}
+
+        {/* Step 6: Payout Settings (Bank Details) */}
+        {onboardingStep === 6 && (
+          <motion.div
+            key="therapist-6"
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -40 }}
@@ -804,7 +872,7 @@ function TherapistOnboarding() {
                   setTherapistAccountNumber(accountInput);
                   setTherapistBranchCode(branchInput);
                   setTherapistAccountHolder(holderInput);
-                  setOnboardingStep(6);
+                  setOnboardingStep(7);
                 }}
                 disabled={!bankInput || !accountInput}
                 className="w-full bg-terra hover:bg-terra-dark text-cream py-4 rounded-full font-medium disabled:opacity-40"
@@ -815,10 +883,10 @@ function TherapistOnboarding() {
           </motion.div>
         )}
 
-        {/* Step 6: Review & Submit */}
-        {onboardingStep === 6 && (
+        {/* Step 7: Review & Submit */}
+        {onboardingStep === 7 && (
           <motion.div
-            key="therapist-6"
+            key="therapist-7"
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -40 }}
@@ -859,6 +927,10 @@ function TherapistOnboarding() {
                 <span className="text-sm font-medium">{portraitPreview ? "Uploaded" : "Not uploaded"}</span>
               </div>
               <div className="flex items-center justify-between py-2 border-b border-terra/5">
+                <span className="text-xs text-ink/40 font-light">Languages</span>
+                <span className="text-sm font-medium">{therapistLanguageOptions.filter((l) => selectedLangs.includes(l.id)).map((l) => l.label).join(", ")}</span>
+              </div>
+              <div className="flex items-center justify-between py-2 border-b border-terra/5">
                 <span className="text-xs text-ink/40 font-light">Bank</span>
                 <span className="text-sm font-medium">{bankInput}</span>
               </div>
@@ -879,7 +951,7 @@ function TherapistOnboarding() {
             </div>
 
             <Button
-              onClick={() => setOnboardingStep(7)}
+              onClick={() => setOnboardingStep(8)}
               disabled={!ndpaConsent}
               className="w-full bg-terra hover:bg-terra-dark text-cream py-4 rounded-full font-medium mt-6 disabled:opacity-40"
             >
@@ -888,10 +960,10 @@ function TherapistOnboarding() {
           </motion.div>
         )}
 
-        {/* Step 7: Draft Mode "Under Review" */}
-        {onboardingStep === 7 && (
+        {/* Step 8: Draft Mode "Under Review" */}
+        {onboardingStep === 8 && (
           <motion.div
-            key="therapist-7"
+            key="therapist-8"
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -40 }}
@@ -944,19 +1016,28 @@ function TherapistOnboarding() {
 }
 
 // ═══════════════════════════════════════════════
-// ADMIN ONBOARDING (3 Steps + Role Select = 4 total)
+// ADMIN ONBOARDING (5 Steps + Role Select = 5 total)
 // Step 1: Role Select (shared)
-// Step 2: System Auth (MFA / Secure Entry)
-// Step 3: Admin Pulse — Queue + Financial Oversight + System Health
+// Step 2: Admin Access Code (verify admin identity)
+// Step 3: System Overview (what they'll manage)
+// Step 4: NDPA 2020 Compliance (data protection responsibilities)
+// Step 5: Ready / Dashboard
 // ═══════════════════════════════════════════════
 function AdminOnboarding() {
   const { onboardingStep, setOnboardingStep, setPhase, setOnboardingComplete } = useAppStore();
   const [authKey, setAuthKey] = useState("");
+  const [ndpaConsent, setNdpaConsent] = useState(false);
+
+  const handleBack = () => {
+    if (onboardingStep > 2) {
+      setOnboardingStep(onboardingStep - 1);
+    }
+  };
 
   return (
     <div className="w-full flex flex-col items-center">
       <AnimatePresence mode="wait">
-        {/* Step 2: System Auth */}
+        {/* Step 2: Admin Access Code */}
         {onboardingStep === 2 && (
           <motion.div
             key="admin-2"
@@ -989,7 +1070,7 @@ function AdminOnboarding() {
               <Button
                 onClick={() => setOnboardingStep(3)}
                 disabled={!authKey}
-                className="w-full bg-ink hover:bg-ink-light text-cream py-4 rounded-full font-medium disabled:opacity-40"
+                className="w-full bg-ink hover:bg-ink/80 text-cream py-4 rounded-full font-medium disabled:opacity-40"
               >
                 Verify Identity
               </Button>
@@ -997,7 +1078,7 @@ function AdminOnboarding() {
           </motion.div>
         )}
 
-        {/* Step 3: Admin Pulse */}
+        {/* Step 3: System Overview */}
         {onboardingStep === 3 && (
           <motion.div
             key="admin-3"
@@ -1005,20 +1086,147 @@ function AdminOnboarding() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -40 }}
             transition={{ duration: 0.4 }}
+            className="flex flex-col items-center max-w-md w-full text-center"
+          >
+            <div className="w-16 h-16 bg-ink/5 rounded-full flex items-center justify-center mb-8">
+              <ShieldCheck className="w-8 h-8 text-ink" strokeWidth={1.5} />
+            </div>
+            <h2 className="font-display text-4xl font-semibold mb-6">
+              What you&apos;ll <TerraUnderline>manage.</TerraUnderline>
+            </h2>
+            <div className="w-full bg-white rounded-2xl border border-ink/5 p-6 text-left space-y-5">
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 bg-sage/10 rounded-xl flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5 text-sage" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold">HPCNA Verification</p>
+                  <p className="text-xs text-ink/40 font-light mt-0.5">Review and approve therapist licenses and certificates</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 bg-terra/10 rounded-xl flex items-center justify-center shrink-0">
+                  <CreditCard className="w-5 h-5 text-terra" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold">EFT Reconciliation</p>
+                  <p className="text-xs text-ink/40 font-light mt-0.5">Match bank statements with client payments and verify transfers</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 bg-ink/5 rounded-xl flex items-center justify-center shrink-0">
+                  <Wallet className="w-5 h-5 text-ink" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold">Therapist Payouts</p>
+                  <p className="text-xs text-ink/40 font-light mt-0.5">Settle weekly payouts to therapist bank accounts</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 bg-ink/5 rounded-xl flex items-center justify-center shrink-0">
+                  <Activity className="w-5 h-5 text-ink" strokeWidth={1.5} />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold">System Health</p>
+                  <p className="text-xs text-ink/40 font-light mt-0.5">Monitor platform uptime, database status, and compliance</p>
+                </div>
+              </div>
+            </div>
+            <Button
+              onClick={() => setOnboardingStep(4)}
+              className="w-full bg-ink hover:bg-ink/80 text-cream py-4 rounded-full font-medium mt-8"
+            >
+              Continue
+            </Button>
+          </motion.div>
+        )}
+
+        {/* Step 4: NDPA 2020 Compliance */}
+        {onboardingStep === 4 && (
+          <motion.div
+            key="admin-4"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -40 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-col items-center max-w-md w-full text-center"
+          >
+            <div className="w-16 h-16 bg-ink/5 rounded-full flex items-center justify-center mb-8">
+              <Lock className="w-8 h-8 text-ink" strokeWidth={1.5} />
+            </div>
+            <h2 className="font-display text-4xl font-semibold mb-6">
+              Data <TerraUnderline>responsibility.</TerraUnderline>
+            </h2>
+            <p className="text-ink/60 font-light leading-relaxed mb-6">
+              As an administrator, you are a data processor under the{" "}
+              <strong>Namibia Data Protection Act 2020</strong>. You handle sensitive health information.
+            </p>
+            <div className="w-full bg-white rounded-2xl border border-ink/5 p-6 text-left space-y-3 mb-8">
+              <div className="flex items-center gap-3">
+                <Check className="w-4 h-4 text-ink shrink-0" strokeWidth={1.5} />
+                <span className="text-sm font-light">All therapist data must be verified before activation</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <Check className="w-4 h-4 text-ink shrink-0" strokeWidth={1.5} />
+                <span className="text-sm font-light">Financial records must be reconciled weekly</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <Check className="w-4 h-4 text-ink shrink-0" strokeWidth={1.5} />
+                <span className="text-sm font-light">Client data requests must be processed within 30 days</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <Check className="w-4 h-4 text-ink shrink-0" strokeWidth={1.5} />
+                <span className="text-sm font-light">All actions are logged and auditable</span>
+              </div>
+            </div>
+            <div className="w-full flex items-start gap-3 mb-6">
+              <input type="checkbox" className="mt-1 accent-ink" checked={ndpaConsent} onChange={(e) => setNdpaConsent(e.target.checked)} />
+              <p className="text-xs text-ink/50 font-light leading-relaxed">
+                I acknowledge my responsibilities as a data processor under the Namibia Data Protection Act 2020.{" "}
+                I will handle all personal and health data with the utmost confidentiality.
+              </p>
+            </div>
+            <Button
+              onClick={() => setOnboardingStep(5)}
+              disabled={!ndpaConsent}
+              className="w-full bg-ink hover:bg-ink/80 text-cream py-4 rounded-full font-medium disabled:opacity-40"
+            >
+              I Accept
+            </Button>
+          </motion.div>
+        )}
+
+        {/* Step 5: Ready / Dashboard */}
+        {onboardingStep === 5 && (
+          <motion.div
+            key="admin-5"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -40 }}
+            transition={{ duration: 0.4 }}
             className="flex flex-col items-center max-w-lg w-full text-center"
           >
-            <h2 className="font-display text-4xl font-semibold mb-6">
-              Admin <TerraUnderline>Pulse.</TerraUnderline>
-            </h2>
-            <p className="text-ink/60 font-light mb-8">
-              The system is healthy. Here&apos;s what needs your attention.
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
+              className="w-20 h-20 bg-ink/5 rounded-full flex items-center justify-center mb-6"
+            >
+              <ShieldCheck className="w-10 h-10 text-ink" strokeWidth={1.5} />
+            </motion.div>
+            <h3 className="font-display text-2xl font-semibold mb-4">
+              Console <TerraUnderline>ready.</TerraUnderline>
+            </h3>
+            <p className="text-ink/60 font-light leading-relaxed mb-4">
+              You now have full administrative access to the BetterMinds platform.
+              Verify therapists, reconcile payments, and ensure NDPA 2020 compliance across the system.
             </p>
 
             {/* Status Cards */}
-            <div className="w-full space-y-4 mb-8">
+            <div className="w-full space-y-4 mb-8 mt-4">
               {/* Verification Queue */}
-              <div className="bg-white rounded-2xl border border-ink/6 p-5 flex items-center gap-4">
-                <div className="w-10 h-10 bg-terra/10 rounded-full flex items-center justify-center shrink-0">
+              <div className="bg-white rounded-2xl border border-ink/5 p-5 flex items-center gap-4">
+                <div className="w-10 h-10 bg-terra/10 rounded-xl flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5 text-terra" strokeWidth={1.5} />
                 </div>
                 <div className="flex-1 text-left">
@@ -1029,8 +1237,8 @@ function AdminOnboarding() {
               </div>
 
               {/* EFT Reconciliation */}
-              <div className="bg-white rounded-2xl border border-ink/6 p-5 flex items-center gap-4">
-                <div className="w-10 h-10 bg-sage/10 rounded-full flex items-center justify-center shrink-0">
+              <div className="bg-white rounded-2xl border border-ink/5 p-5 flex items-center gap-4">
+                <div className="w-10 h-10 bg-sage/10 rounded-xl flex items-center justify-center shrink-0">
                   <CreditCard className="w-5 h-5 text-sage" strokeWidth={1.5} />
                 </div>
                 <div className="flex-1 text-left">
@@ -1041,9 +1249,9 @@ function AdminOnboarding() {
               </div>
 
               {/* System Health */}
-              <div className="bg-white rounded-2xl border border-ink/6 p-5 flex items-center gap-4">
-                <div className="w-10 h-10 bg-sage/10 rounded-full flex items-center justify-center shrink-0">
-                  <Check className="w-5 h-5 text-sage" strokeWidth={1.5} />
+              <div className="bg-white rounded-2xl border border-ink/5 p-5 flex items-center gap-4">
+                <div className="w-10 h-10 bg-sage/10 rounded-xl flex items-center justify-center shrink-0">
+                  <Activity className="w-5 h-5 text-sage" strokeWidth={1.5} />
                 </div>
                 <div className="flex-1 text-left">
                   <p className="text-sm font-semibold">All systems operational</p>
@@ -1058,7 +1266,7 @@ function AdminOnboarding() {
                 setOnboardingComplete(true);
                 setPhase("portal");
               }}
-              className="w-full bg-ink hover:bg-ink-light text-cream py-4 rounded-full font-medium"
+              className="w-full bg-ink hover:bg-ink/80 text-cream py-4 rounded-full font-medium shadow-lg shadow-ink/10"
             >
               Open Dashboard
             </Button>
@@ -1073,7 +1281,7 @@ function AdminOnboarding() {
 export function OnboardingFlow() {
   const { activeRole, onboardingStep, setOnboardingStep, phase, setPhase } = useAppStore();
 
-  const totalSteps = activeRole === "superadmin" ? 3 : activeRole === "therapist" ? 7 : 5;
+  const totalSteps = activeRole === "superadmin" ? 5 : activeRole === "therapist" ? 8 : 5;
 
   const handleBack = () => {
     if (onboardingStep > 2) {
@@ -1096,6 +1304,25 @@ export function OnboardingFlow() {
             <>
               <BackButton onClick={handleBack} />
               <StepCounter current={onboardingStep - 1} total={totalSteps - 1} theme={themeColor as "sage" | "terra" | "ink"} />
+              {phase === "onboarding" && (
+                <span className="text-[9px] text-ink/20 font-light hidden md:block ml-4">
+                  {activeRole === "client" && onboardingStep === 2 && "Select your concerns"}
+                  {activeRole === "client" && onboardingStep === 3 && "Choose languages"}
+                  {activeRole === "client" && onboardingStep === 4 && "Payment information"}
+                  {activeRole === "client" && onboardingStep === 5 && "Privacy & safety"}
+                  {activeRole === "therapist" && onboardingStep === 2 && "HPCNA credentials"}
+                  {activeRole === "therapist" && onboardingStep === 3 && "Certificate upload"}
+                  {activeRole === "therapist" && onboardingStep === 4 && "Portrait photo"}
+                  {activeRole === "therapist" && onboardingStep === 5 && "Languages"}
+                  {activeRole === "therapist" && onboardingStep === 6 && "Payout settings"}
+                  {activeRole === "therapist" && onboardingStep === 7 && "Review & submit"}
+                  {activeRole === "therapist" && onboardingStep === 8 && "Application status"}
+                  {activeRole === "superadmin" && onboardingStep === 2 && "Authentication"}
+                  {activeRole === "superadmin" && onboardingStep === 3 && "System overview"}
+                  {activeRole === "superadmin" && onboardingStep === 4 && "Data compliance"}
+                  {activeRole === "superadmin" && onboardingStep === 5 && "Dashboard access"}
+                </span>
+              )}
             </>
           )}
         </div>

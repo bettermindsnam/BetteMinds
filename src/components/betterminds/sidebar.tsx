@@ -63,6 +63,9 @@ export function ClientSidebar() {
         })}
       </nav>
 
+      {/* Visual Divider */}
+      <div className="mx-6 border-t border-sage/5" />
+
       {/* Emergency Support - WhatsApp */}
       <div className="px-6 mb-4">
         <a

@@ -102,7 +102,7 @@ export function EmergencyView() {
           rel="noopener noreferrer"
           className="flex items-center gap-4 p-5 bg-green-50 border border-green-100 rounded-2xl hover:bg-green-100 transition-colors group"
         >
-          <div className="w-12 h-12 rounded-full bg-green-500 text-white flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-full bg-green-500 text-white flex items-center justify-center shrink-0 animate-pulse">
             <MessageCircle className="w-6 h-6" strokeWidth={1.5} />
           </div>
           <div className="flex-1 min-w-0">

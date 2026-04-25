@@ -60,6 +60,56 @@ interface AdminNavItem {
   badge?: number;
 }
 
+// ─── Admin Notification Bell ────────────────────────────────
+function AdminNotificationBell() {
+  const [isOpen, setIsOpen] = useState(false);
+  const notifications = [
+    { id: 1, title: "Therapist Verification Pending", message: "Dr. K. Hengari submitted HPCNA certificate for review", time: "2h ago", read: false },
+    { id: 2, title: "EFT Payment Flagged", message: "Transaction BM-10293 flagged for review — amount mismatch", time: "4h ago", read: false },
+    { id: 3, title: "Weekly Settlement Complete", message: "5 payouts settled — N$ 3,274 total", time: "1d ago", read: true },
+  ];
+  const unreadCount = notifications.filter(n => !n.read).length;
+
+  return (
+    <div className="relative">
+      <button onClick={() => setIsOpen(!isOpen)} className="relative p-2 rounded-full hover:bg-ink/5 transition-colors">
+        <Bell className="w-4 h-4 text-ink/40" strokeWidth={1.5} />
+        {unreadCount > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-ink text-cream text-[8px] font-bold rounded-full flex items-center justify-center">{unreadCount}</span>
+        )}
+      </button>
+      {isOpen && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
+          <motion.div initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="absolute right-0 top-12 w-80 bg-white rounded-2xl border border-ink/5 shadow-xl shadow-ink/5 z-50 overflow-hidden">
+            <div className="p-4 border-b border-ink/5 flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-ink/40">Notifications</span>
+              {unreadCount > 0 && <span className="bg-ink/10 text-ink text-[8px] font-bold uppercase px-2 py-0.5 rounded-full">{unreadCount} new</span>}
+            </div>
+            <div className="max-h-64 overflow-y-auto">
+              {notifications.map((notif) => (
+                <div key={notif.id} className={`px-4 py-3 border-b border-ink/5 hover:bg-ink/[0.02] transition-colors cursor-pointer ${!notif.read ? "bg-ink/[0.03]" : ""}`}>
+                  <div className="flex items-start gap-2">
+                    {!notif.read && <span className="w-1.5 h-1.5 rounded-full bg-ink mt-1.5 shrink-0" />}
+                    <div className={notif.read ? "ml-3.5" : ""}>
+                      <p className="text-xs font-semibold">{notif.title}</p>
+                      <p className="text-[11px] text-ink/50 font-light mt-0.5 leading-relaxed">{notif.message}</p>
+                      <p className="text-[9px] text-ink/25 font-light mt-1">{notif.time}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="p-3 text-center border-t border-ink/5">
+              <button className="text-[10px] font-bold uppercase tracking-widest text-ink hover:underline">View All Notifications</button>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </div>
+  );
+}
+
 const adminNavItems: AdminNavItem[] = [
   { id: "queue", label: "The Queue", icon: ShieldCheck, badge: 2 },
   { id: "therapists", label: "Therapists", icon: Users },
@@ -1651,7 +1701,8 @@ function AdminSidebar() {
 }
 
 function AdminMobileHeader() {
-  const { adminView, setAdminView, setSidebarOpen, sidebarOpen } = useAppStore();
+  const { adminView, setAdminView, setSidebarOpen, sidebarOpen, setActiveRole } = useAppStore();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <header className="md:hidden sticky top-0 z-50 bg-ink px-6 pt-6 pb-4 flex justify-between items-center">
@@ -1677,6 +1728,56 @@ function AdminMobileHeader() {
         >
           {sidebarOpen ? <X className="w-5 h-5" strokeWidth={1.5} /> : <Menu className="w-5 h-5" strokeWidth={1.5} />}
         </button>
+        <div className="relative">
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="w-9 h-9 rounded-full bg-cream/10 border border-ink/10 flex items-center justify-center overflow-hidden font-display text-xs text-cream font-bold"
+          >
+            AU
+          </button>
+          {menuOpen && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
+              <motion.div
+                initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                className="absolute right-0 top-12 w-56 bg-ink rounded-2xl border border-ink/10 shadow-xl shadow-ink/20 z-50 overflow-hidden"
+              >
+                <div className="p-4 border-b border-ink/5">
+                  <p className="text-xs font-semibold text-cream">Admin User</p>
+                  <p className="text-[9px] text-cream/40 font-bold uppercase tracking-widest mt-0.5">Super Administrator</p>
+                </div>
+                <div className="py-2">
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setActiveRole(null);
+                      useAppStore.getState().setPhase("role-select");
+                      useAppStore.getState().setOnboardingComplete(false);
+                    }}
+                    className="w-full px-4 py-2.5 text-left text-sm text-cream/60 font-light hover:bg-ink/5 transition-colors flex items-center gap-3"
+                  >
+                    <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+                    Switch Portal
+                  </button>
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setActiveRole(null);
+                      useAppStore.getState().setPhase("role-select");
+                      useAppStore.getState().setOnboardingComplete(false);
+                      useAppStore.getState().setAdminView("queue");
+                    }}
+                    className="w-full px-4 py-2.5 text-left text-sm text-destructive/60 font-light hover:bg-destructive/5 transition-colors flex items-center gap-3"
+                  >
+                    <LogOut className="w-4 h-4" strokeWidth={1.5} />
+                    Sign Out
+                  </button>
+                </div>
+              </motion.div>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );
@@ -1812,10 +1913,14 @@ export default function AdminPortal() {
                 year: "numeric",
               })}
             </span>
+            <AdminNotificationBell />
             <div className="w-px h-4 bg-ink/10" />
-            <button className="text-[10px] uppercase tracking-widest font-bold text-ink/30 hover:text-ink/60 transition-colors flex items-center gap-1.5">
-              <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
-              Platform
+            <button
+              onClick={() => useAppStore.getState().setAdminView("system")}
+              className="text-[10px] uppercase tracking-widest font-bold text-ink/30 hover:text-ink/60 transition-colors flex items-center gap-1.5"
+            >
+              <Activity className="w-3 h-3" strokeWidth={1.5} />
+              System Health
             </button>
           </div>
         </div>

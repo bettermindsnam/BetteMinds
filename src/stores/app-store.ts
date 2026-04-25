@@ -42,6 +42,9 @@ interface AppState {
   setTherapistCertificate: (cert: string | null) => void;
   therapistCertificateName: string;
   setTherapistCertificateName: (name: string) => void;
+  therapistLanguages: string[];
+  setTherapistLanguages: (langs: string[]) => void;
+
   // E-Office: Payout banking details
   therapistBankName: string;
   setTherapistBankName: (bank: string) => void;
@@ -116,6 +119,8 @@ export const useAppStore = create<AppState>((set) => ({
   setTherapistCertificate: (cert) => set({ therapistCertificate: cert }),
   therapistCertificateName: "",
   setTherapistCertificateName: (name) => set({ therapistCertificateName: name }),
+  therapistLanguages: [],
+  setTherapistLanguages: (langs) => set({ therapistLanguages: langs }),
   therapistBankName: "",
   setTherapistBankName: (bank) => set({ therapistBankName: bank }),
   therapistAccountNumber: "",

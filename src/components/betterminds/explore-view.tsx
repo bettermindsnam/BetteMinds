@@ -186,7 +186,7 @@ function TherapistCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.08, duration: 0.4 }}
-      className="bg-white p-6 md:p-8 rounded-[2rem] border border-sage/5 flex flex-col justify-between hover:shadow-xl hover:shadow-sage/5 transition-all group"
+      className="bg-white p-6 md:p-8 rounded-[2rem] border border-sage/5 flex flex-col justify-between hover:shadow-xl hover:shadow-sage/5 hover:-translate-y-0.5 transition-all duration-300 group"
     >
       <div>
         <div className="flex items-start gap-4 mb-6">

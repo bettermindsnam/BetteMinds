@@ -36,6 +36,7 @@ import {
   Building2,
   Lock,
   LogOut,
+  Bell,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -48,6 +49,56 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useState, useCallback } from "react";
+
+// ─── Therapist Notification Bell ────────────────────────────
+function TherapistNotificationBell() {
+  const [isOpen, setIsOpen] = useState(false);
+  const notifications = [
+    { id: 1, title: "New Patient Request", message: "Aina Nangolo requested a consultation", time: "1h ago", read: false },
+    { id: 2, title: "Payout Settled", message: "N$ 808 settled to your Bank Windhoek account", time: "2d ago", read: false },
+    { id: 3, title: "Session Completed", message: "Session with John Doe marked as complete", time: "3d ago", read: true },
+  ];
+  const unreadCount = notifications.filter(n => !n.read).length;
+
+  return (
+    <div className="relative">
+      <button onClick={() => setIsOpen(!isOpen)} className="relative p-2 rounded-full hover:bg-terra/5 transition-colors">
+        <Bell className="w-4 h-4 text-ink/40" strokeWidth={1.5} />
+        {unreadCount > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-terra text-cream text-[8px] font-bold rounded-full flex items-center justify-center">{unreadCount}</span>
+        )}
+      </button>
+      {isOpen && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
+          <motion.div initial={{ opacity: 0, y: -8, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="absolute right-0 top-12 w-80 bg-white rounded-2xl border border-terra/10 shadow-xl shadow-ink/5 z-50 overflow-hidden">
+            <div className="p-4 border-b border-terra/5 flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-ink/40">Notifications</span>
+              {unreadCount > 0 && <span className="bg-terra/10 text-terra text-[8px] font-bold uppercase px-2 py-0.5 rounded-full">{unreadCount} new</span>}
+            </div>
+            <div className="max-h-64 overflow-y-auto">
+              {notifications.map((notif) => (
+                <div key={notif.id} className={`px-4 py-3 border-b border-terra/5 hover:bg-terra/[0.02] transition-colors cursor-pointer ${!notif.read ? "bg-terra/[0.03]" : ""}`}>
+                  <div className="flex items-start gap-2">
+                    {!notif.read && <span className="w-1.5 h-1.5 rounded-full bg-terra mt-1.5 shrink-0" />}
+                    <div className={notif.read ? "ml-3.5" : ""}>
+                      <p className="text-xs font-semibold">{notif.title}</p>
+                      <p className="text-[11px] text-ink/50 font-light mt-0.5 leading-relaxed">{notif.message}</p>
+                      <p className="text-[9px] text-ink/25 font-light mt-1">{notif.time}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="p-3 text-center border-t border-terra/5">
+              <button className="text-[10px] font-bold uppercase tracking-widest text-terra hover:underline">View All Notifications</button>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </div>
+  );
+}
 
 // ─── Constants ───────────────────────────────────────────────
 const TERRA = "#a05f3c";
@@ -182,17 +233,62 @@ function TherapistSidebar() {
 
 // ─── Therapist Mobile Header ─────────────────────────────────
 function TherapistMobileHeader() {
-  const { setTherapistView } = useAppStore();
+  const { setTherapistView, setActiveRole } = useAppStore();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <header className="md:hidden sticky top-0 z-50 bg-cream/80 backdrop-blur-md px-6 pt-6 pb-4 flex justify-between items-center border-b border-terra/5">
       <Logo size="sm" theme="terra" />
-      <button
-        onClick={() => setTherapistView("profile")}
-        className="w-9 h-9 rounded-full bg-white border border-terra/10 flex items-center justify-center overflow-hidden font-display text-xs text-terra font-bold"
-      >
-        MK
-      </button>
+      <div className="relative">
+        <button
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="w-9 h-9 rounded-full bg-white border border-terra/10 flex items-center justify-center overflow-hidden font-display text-xs text-terra font-bold"
+        >
+          MK
+        </button>
+        {menuOpen && (
+          <>
+            <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
+            <motion.div
+              initial={{ opacity: 0, y: -8, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              className="absolute right-0 top-12 w-56 bg-white rounded-2xl border border-terra/10 shadow-xl shadow-ink/5 z-50 overflow-hidden"
+            >
+              <div className="p-4 border-b border-terra/5">
+                <p className="text-xs font-semibold">Dr. Martha Kandjii</p>
+                <p className="text-[9px] text-terra font-bold uppercase tracking-widest mt-0.5">HPCNA Verified</p>
+              </div>
+              <div className="py-2">
+                <button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setActiveRole(null);
+                    useAppStore.getState().setPhase("role-select");
+                    useAppStore.getState().setOnboardingComplete(false);
+                  }}
+                  className="w-full px-4 py-2.5 text-left text-sm text-ink/60 font-light hover:bg-terra/5 transition-colors flex items-center gap-3"
+                >
+                  <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+                  Switch Portal
+                </button>
+                <button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setActiveRole(null);
+                    useAppStore.getState().setPhase("role-select");
+                    useAppStore.getState().setOnboardingComplete(false);
+                    useAppStore.getState().setTherapistView("patients");
+                  }}
+                  className="w-full px-4 py-2.5 text-left text-sm text-destructive/60 font-light hover:bg-destructive/5 transition-colors flex items-center gap-3"
+                >
+                  <LogOut className="w-4 h-4" strokeWidth={1.5} />
+                  Sign Out
+                </button>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </div>
     </header>
   );
 }
@@ -1189,245 +1285,107 @@ function EarningsView() {
 }
 
 // ─── Verification / Profile View ─────────────────────────────
-function ProfileView() {
+function TherapistVerificationView() {
+  const {
+    therapistHpcna, therapistSpecialty, therapistTitle, therapistRate,
+    therapistLanguages, therapistBankName, therapistCertificateName
+  } = useAppStore();
+  
+  const langLabelMap: Record<string, string> = {
+    en: "English", os: "Oshiwambo", af: "Afrikaans", her: "Otjiherero",
+    kav: "Rukavango", kw: "Rukwangali", loz: "Silozi", nam: "Damara/Nama",
+    ts: "Setswana", de: "German",
+  };
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className="space-y-8"
-    >
-      <div className="max-w-2xl">
-        {/* Header */}
-        <div>
-          <h2 className="font-display text-3xl md:text-4xl font-semibold text-terra italic">
-            Verification <span className="terra-underline">Status</span>
-          </h2>
-          <p className="text-ink/50 mt-2 font-light text-sm">
-            Your professional credentials and profile
-          </p>
-        </div>
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="space-y-8 max-w-2xl">
+      <div>
+        <h2 className="font-display text-3xl md:text-4xl font-semibold text-terra italic">
+          Verification & <span className="terra-underline">Profile</span>
+        </h2>
+        <p className="text-ink/50 mt-2 font-light text-sm">
+          Your HPCNA verification status and professional profile
+        </p>
+      </div>
 
-        {/* HPCNA Verification Badge (Prominent) */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2, duration: 0.4 }}
-          className="mt-8 bg-white rounded-2xl border-2 border-terra/15 p-8 md:p-10 relative overflow-hidden"
-        >
-          {/* Background Decoration */}
-          <div className="absolute top-0 right-0 w-48 h-48 bg-terra/3 rounded-full -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 left-0 w-32 h-32 bg-terra/3 rounded-full translate-y-1/2 -translate-x-1/2" />
-
-          <div className="relative z-10 text-center">
-            {/* Verified Icon */}
-            <div className="w-20 h-20 mx-auto bg-terra/10 rounded-full flex items-center justify-center mb-5">
-              <ShieldCheck className="w-10 h-10 text-terra" strokeWidth={1.5} />
-            </div>
-
-            <h3 className="font-display text-2xl md:text-3xl font-semibold text-terra">
-              HPCNA Verified
-            </h3>
-            <p className="text-sm text-ink/50 font-light mt-2">
-              Health Professions Council of Namibia
-            </p>
-
-            {/* HPCNA Number */}
-            <div className="mt-6 inline-flex items-center gap-2 bg-terra/5 px-6 py-3 rounded-full">
-              <Award className="w-4 h-4 text-terra" strokeWidth={1.5} />
-              <span className="text-sm font-semibold text-terra">
-                HPCNA-PSY-2020-0087
-              </span>
-            </div>
-
-            {/* Verification Details */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-8 border-t border-terra/5">
-              {[
-                { label: "Specialty", value: "Clinical Psychology" },
-                { label: "Since", value: "2020" },
-                { label: "Status", value: "Active" },
-                { label: "Renewal", value: "Dec 2026" },
-              ].map((item, i) => (
-                <div key={i}>
-                  <p className="text-[9px] uppercase tracking-widest font-bold text-ink/30">
-                    {item.label}
-                  </p>
-                  <p className="text-sm font-medium mt-1">{item.value}</p>
-                </div>
-              ))}
-            </div>
+      {/* Verification Status Card */}
+      <div className="bg-white rounded-2xl border border-terra/5 p-6">
+        <div className="flex items-center gap-4 mb-6">
+          <div className="w-16 h-16 rounded-full bg-terra text-cream flex items-center justify-center font-display font-semibold text-xl">
+            MK
           </div>
-        </motion.div>
-
-        {/* Professional Details */}
-        <div className="bg-white rounded-2xl border border-terra/5 p-6 mt-6">
-          <h4 className="font-display font-semibold mb-4 italic text-terra flex items-center gap-2">
-            <Stethoscope className="w-4 h-4" strokeWidth={1.5} />
-            Professional Information
-          </h4>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between py-3 border-b border-terra/5">
-              <div className="flex items-center gap-3">
-                <Briefcase className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
-                <span className="text-sm font-light">Title</span>
-              </div>
-              <span className="text-sm font-medium">Clinical Specialist</span>
-            </div>
-            <div className="flex items-center justify-between py-3 border-b border-terra/5">
-              <div className="flex items-center gap-3">
-                <Star className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
-                <span className="text-sm font-light">Experience</span>
-              </div>
-              <span className="text-sm font-medium">15 Years</span>
-            </div>
-            <div className="flex items-center justify-between py-3 border-b border-terra/5">
-              <div className="flex items-center gap-3">
-                <MapPin className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
-                <span className="text-sm font-light">Location</span>
-              </div>
-              <span className="text-sm font-medium">Windhoek</span>
-            </div>
-            <div className="flex items-center justify-between py-3 border-b border-terra/5">
-              <div className="flex items-center gap-3">
-                <Globe className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
-                <span className="text-sm font-light">Languages</span>
-              </div>
-              <span className="text-sm font-medium">English, Afrikaans</span>
-            </div>
-            <div className="flex items-center justify-between py-3">
-              <div className="flex items-center gap-3">
-                <Heart className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
-                <span className="text-sm font-light">Session Modes</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="bg-terra/5 text-terra text-[9px] font-bold uppercase px-2.5 py-1 rounded-full">
-                  Video Call
-                </span>
-                <span className="bg-terra/5 text-terra text-[9px] font-bold uppercase px-2.5 py-1 rounded-full">
-                  In-Person
-                </span>
-              </div>
+          <div>
+            <h3 className="font-display text-xl font-semibold">Dr. Martha Kandjii</h3>
+            <p className="text-sm text-ink/40 font-light">{therapistSpecialty || "Clinical Psychology"} • Windhoek</p>
+            <div className="flex items-center gap-2 mt-2">
+              <CheckCircle2 className="w-4 h-4 text-sage" strokeWidth={1.5} />
+              <span className="text-xs text-sage font-bold uppercase tracking-widest">HPCNA Verified</span>
             </div>
           </div>
         </div>
-
-        {/* Rating */}
-        <div className="bg-white rounded-2xl border border-terra/5 p-6 mt-4">
-          <h4 className="font-display font-semibold mb-4 italic text-terra flex items-center gap-2">
-            <Star className="w-4 h-4" strokeWidth={1.5} />
-            Patient Reviews
-          </h4>
-          <div className="flex items-center gap-4">
-            <div className="text-center">
-              <p className="font-display text-4xl font-semibold text-terra">4.9</p>
-              <div className="flex items-center gap-0.5 mt-1 justify-center">
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <Star
-                    key={s}
-                    className={`w-4 h-4 ${s <= 5 ? "text-terra fill-terra" : "text-ink/10"}`}
-                  />
-                ))}
-              </div>
-              <p className="text-[10px] text-ink/30 font-light mt-1">
-                127 reviews
-              </p>
-            </div>
-            <div className="flex-1 space-y-2">
-              {[5, 4, 3, 2, 1].map((star) => (
-                <div key={star} className="flex items-center gap-2">
-                  <span className="text-[10px] text-ink/30 w-3">{star}</span>
-                  <div className="flex-1 bg-cream/50 rounded-full h-2 overflow-hidden">
-                    <div
-                      className="h-full bg-terra rounded-full"
-                      style={{
-                        width:
-                          star === 5
-                            ? "85%"
-                            : star === 4
-                              ? "10%"
-                              : star === 3
-                                ? "3%"
-                                : star === 2
-                                  ? "1%"
-                                  : "1%",
-                      }}
-                    />
-                  </div>
-                </div>
+        
+        <div className="space-y-4">
+          <div className="flex items-center justify-between py-3 border-b border-terra/5">
+            <span className="text-xs text-ink/40 font-light">HPCNA Number</span>
+            <span className="text-sm font-medium font-mono">{therapistHpcna || "HPCNA-PSY-2020-0087"}</span>
+          </div>
+          <div className="flex items-center justify-between py-3 border-b border-terra/5">
+            <span className="text-xs text-ink/40 font-light">Title</span>
+            <span className="text-sm font-medium">{therapistTitle || "Dr."}</span>
+          </div>
+          <div className="flex items-center justify-between py-3 border-b border-terra/5">
+            <span className="text-xs text-ink/40 font-light">Specialty</span>
+            <span className="text-sm font-medium">{therapistSpecialty || "Clinical Psychology"}</span>
+          </div>
+          <div className="flex items-center justify-between py-3 border-b border-terra/5">
+            <span className="text-xs text-ink/40 font-light">Hourly Rate</span>
+            <span className="text-sm font-medium text-terra italic">N$ {therapistRate || "850"}/hour</span>
+          </div>
+          <div className="flex items-center justify-between py-3 border-b border-terra/5">
+            <span className="text-xs text-ink/40 font-light">Certificate</span>
+            <span className="text-sm font-medium flex items-center gap-2">
+              <FileText className="w-3.5 h-3.5 text-sage" strokeWidth={1.5} />
+              {therapistCertificateName || "hpcna_certificate.pdf"}
+            </span>
+          </div>
+          <div className="flex items-center justify-between py-3">
+            <span className="text-xs text-ink/40 font-light">Languages</span>
+            <div className="flex flex-wrap gap-1.5 justify-end">
+              {(therapistLanguages.length > 0 ? therapistLanguages : ["en", "af"]).map((lang) => (
+                <span key={lang} className="bg-terra/5 text-terra text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded-full">
+                  {langLabelMap[lang] || lang}
+                </span>
               ))}
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Banking Details */}
-        <div className="bg-white rounded-2xl border border-terra/5 p-6 mt-4">
-          <h4 className="font-display font-semibold mb-4 italic text-terra flex items-center gap-2">
-            <Building2 className="w-4 h-4" strokeWidth={1.5} />
-            Banking Details
-          </h4>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between py-3 border-b border-terra/5">
-              <div className="flex items-center gap-3">
-                <Building2 className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
-                <span className="text-sm font-light">Bank</span>
-              </div>
-              <span className="text-sm font-medium">Bank Windhoek</span>
-            </div>
-            <div className="flex items-center justify-between py-3 border-b border-terra/5">
-              <div className="flex items-center gap-3">
-                <Lock className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
-                <span className="text-sm font-light">Account Number</span>
-              </div>
-              <span className="text-sm font-medium font-mono">****4821</span>
-            </div>
-            <div className="flex items-center justify-between py-3 border-b border-terra/5">
-              <div className="flex items-center gap-3">
-                <Banknote className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
-                <span className="text-sm font-light">Branch Code</span>
-              </div>
-              <span className="text-sm font-medium font-mono">482172</span>
-            </div>
-            <div className="flex items-center justify-between py-3">
-              <div className="flex items-center gap-3">
-                <Wallet className="w-4 h-4 text-ink/30" strokeWidth={1.5} />
-                <span className="text-sm font-light">Account Type</span>
-              </div>
-              <span className="text-sm font-medium">Current Account</span>
-            </div>
+      {/* Banking Details */}
+      <div className="bg-white rounded-2xl border border-terra/5 p-6">
+        <h4 className="font-display font-semibold mb-4 italic text-terra flex items-center gap-2">
+          <Wallet className="w-4 h-4" strokeWidth={1.5} />
+          Payout Details
+        </h4>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between py-2 border-b border-terra/5">
+            <span className="text-xs text-ink/40 font-light">Bank</span>
+            <span className="text-sm font-medium">{therapistBankName || "Bank Windhoek"}</span>
           </div>
-
-          {/* Update Bank Details */}
-          <div className="mt-6 pt-5 border-t border-terra/5">
-            <h5 className="font-display text-sm font-semibold mb-3 text-ink/60">
-              Update Bank Details
-            </h5>
-            <p className="text-xs text-ink/40 font-light mb-4">
-              Changes require verification before payouts resume. Updates take 2-3 business days.
-            </p>
-            <Button
-              variant="outline"
-              className="border-terra/10 text-terra hover:bg-terra/5 px-6 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-bold"
-            >
-              Update Bank Details
-            </Button>
+          <div className="flex items-center justify-between py-2">
+            <span className="text-xs text-ink/40 font-light">Status</span>
+            <span className="bg-sage/10 text-sage text-[9px] font-bold uppercase px-2.5 py-1 rounded-full">Active</span>
           </div>
         </div>
+      </div>
 
-        {/* Emergency WhatsApp */}
-        <div className="mt-6">
-          <a
-            href={getEmergencyWhatsAppUrl("Therapist profile - emergency")}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-3 w-full bg-terra hover:bg-terra-dark text-cream px-8 py-4 rounded-full text-sm font-bold uppercase tracking-widest transition-colors"
-          >
-            <Phone className="w-5 h-5" strokeWidth={1.5} />
-            Emergency WhatsApp Support
-          </a>
-          <p className="text-[9px] text-ink/20 text-center mt-3 font-light">
-            Available 24/7 &middot; Namibia Data Protection Act 2020 compliant
-          </p>
-        </div>
+      {/* NDPA Notice */}
+      <div className="bg-terra/5 rounded-2xl p-5 flex items-center gap-3 border border-terra/5">
+        <Lock className="w-5 h-5 text-terra shrink-0" strokeWidth={1.5} />
+        <p className="text-xs text-terra/80 font-light leading-relaxed">
+          Your professional data is protected under the <strong>Namibia Data Protection Act 2020</strong>.
+          Certificate and banking details are encrypted and only visible to the verification team.
+        </p>
       </div>
     </motion.div>
   );
@@ -1450,7 +1408,7 @@ function TherapistViewRenderer() {
         {therapistView === "schedule" && <ScheduleView />}
         {therapistView === "notes" && <ClinicalNotesView />}
         {therapistView === "earnings" && <EarningsView />}
-        {therapistView === "profile" && <ProfileView />}
+        {therapistView === "profile" && <TherapistVerificationView />}
       </motion.div>
     </AnimatePresence>
   );
@@ -1482,6 +1440,7 @@ function TherapistPortal() {
                 year: "numeric",
               })}
             </span>
+            <TherapistNotificationBell />
             <div className="w-px h-4 bg-ink/10" />
             <a
               href={getEmergencyWhatsAppUrl("Top bar emergency")}
