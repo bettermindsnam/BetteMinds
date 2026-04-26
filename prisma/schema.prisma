@@ -71,7 +71,9 @@ model TherapistProfile {
   hpcnaVerified   Boolean  @default(false)
   yearsExperience Int      @default(0)
   languages       String?  // comma-separated
-  sessionModes    String   @default("Video Call") // comma-separated
+  sessionModes    String   @default("Video Call") // comma-separated: "Video Call,In-Person,Phone Call"
+  // Video call provider preference
+  preferredVideoProvider String? @default("google_meet") // "google_meet" | "zoom"
   // E-Office: Portrait upload
   portraitUrl     String?
   // E-Office: Payout / Banking details (EFT Bridge)
@@ -105,6 +107,11 @@ model Session {
   referenceId     String?  // e.g. "BM-10293" — unique EFT reference
   paymentStatus   String   @default("unpaid") // unpaid | pending_verification | paid | refunded
   notes           String?
+  // Video Call
+  meetingLink     String?
+  meetingProvider String?  // "google_meet" | "zoom"
+  meetingId       String?
+  meetingPassword String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

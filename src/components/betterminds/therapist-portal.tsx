@@ -704,10 +704,22 @@ function ScheduleView() {
                     {/* CTA */}
                     {isConfirmed && (
                       <div className="mt-4">
-                        <Button className="bg-terra hover:bg-terra-dark text-cream px-8 py-3 rounded-full text-[10px] uppercase tracking-widest font-bold gap-2">
-                          <Video className="w-4 h-4" strokeWidth={1.5} />
-                          Start Session
-                        </Button>
+                        {session.meetingLink ? (
+                          <a
+                            href={session.meetingLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 bg-terra hover:bg-terra-dark text-cream px-8 py-3 rounded-full text-[10px] uppercase tracking-widest font-bold transition-colors"
+                          >
+                            <Video className="w-4 h-4" strokeWidth={1.5} />
+                            Start Session
+                          </a>
+                        ) : (
+                          <Button className="bg-terra hover:bg-terra-dark text-cream px-8 py-3 rounded-full text-[10px] uppercase tracking-widest font-bold gap-2">
+                            <Video className="w-4 h-4" strokeWidth={1.5} />
+                            Start Session
+                          </Button>
+                        )}
                       </div>
                     )}
                   </div>

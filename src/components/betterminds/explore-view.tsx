@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState, useMemo } from "react";
+import { getVideoProviderLabel, type VideoCallProvider } from "@/lib/video-call";
 
 export function ExploreView() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -287,10 +288,15 @@ function BookingModal({
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
   const [selectedMode, setSelectedMode] = useState(therapist.modes[0]);
+  const [selectedVideoProvider, setSelectedVideoProvider] = useState<VideoCallProvider>("google_meet");
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const [showPaymentStep, setShowPaymentStep] = useState(false);
   const [referenceNumber, setReferenceNumber] = useState("");
   const [copied, setCopied] = useState(false);
+  const [meetingLink, setMeetingLink] = useState("");
+  const [meetingProvider, setMeetingProvider] = useState<VideoCallProvider>("google_meet");
+  const [meetingPassword, setMeetingPassword] = useState<string | undefined>();
+  const [isCreatingMeeting, setIsCreatingMeeting] = useState(false);
 
   const timeSlots = [
     "08:00",
@@ -303,10 +309,41 @@ function BookingModal({
     "16:00",
   ];
 
-  const handleConfirm = () => {
-    const ref = generateReference();
-    setReferenceNumber(ref);
-    setBookingConfirmed(true);
+  const handleConfirm = async () => {
+    setIsCreatingMeeting(true);
+    try {
+      // Create video call link if mode is Video Call
+      if (selectedMode === "Video Call") {
+        const response = await fetch("/api/video-call/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            provider: selectedVideoProvider,
+            sessionId: `session-${Date.now()}`,
+            therapistName: therapist.name,
+            clientName: "Current User",
+            dateTime: selectedDate ? new Date(`${selectedDate}T${selectedTime}:00`).toISOString() : new Date().toISOString(),
+            duration: 50,
+          }),
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setMeetingLink(data.meetingLink);
+          setMeetingProvider(data.provider);
+          setMeetingPassword(data.password);
+        }
+      }
+      const ref = generateReference();
+      setReferenceNumber(ref);
+      setBookingConfirmed(true);
+    } catch {
+      // Fallback: still confirm booking even if video call creation fails
+      const ref = generateReference();
+      setReferenceNumber(ref);
+      setBookingConfirmed(true);
+    } finally {
+      setIsCreatingMeeting(false);
+    }
   };
 
   const handleCopyReference = async () => {
@@ -337,7 +374,7 @@ function BookingModal({
         </button>
 
         {bookingConfirmed && !showPaymentStep ? (
-          <div className="text-center py-12">
+          <div className="text-center py-8">
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
@@ -351,14 +388,60 @@ function BookingModal({
             <p className="text-sm text-ink/50 font-light mt-2">
               Your reference: <span className="font-semibold text-ink">{referenceNumber}</span>
             </p>
-            <Button
-              onClick={() => setShowPaymentStep(true)}
-              className="mt-6 bg-sage hover:bg-sage-dark text-cream px-8 py-3 rounded-full font-medium text-sm gap-2"
-            >
-              <Wallet className="w-4 h-4" strokeWidth={1.5} />
-              Pay via EFT
-              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-            </Button>
+
+            {/* Video Call Meeting Details */}
+            {meetingLink && (
+              <div className="mt-6 bg-sage/5 rounded-2xl p-5 border border-sage/10 text-left">
+                <div className="flex items-center gap-2 mb-3">
+                  <Video className="w-4 h-4 text-sage" strokeWidth={1.5} />
+                  <span className="text-xs font-bold uppercase tracking-widest text-sage">
+                    {getVideoProviderLabel(meetingProvider)} Link
+                  </span>
+                </div>
+                <div className="bg-white rounded-xl p-3 border border-sage/10 mb-3">
+                  <p className="text-[9px] uppercase tracking-widest font-bold text-ink/30 mb-1">Meeting Link</p>
+                  <a
+                    href={meetingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm font-medium text-sage hover:underline break-all"
+                  >
+                    {meetingLink}
+                  </a>
+                </div>
+                {meetingPassword && (
+                  <div className="bg-white rounded-xl p-3 border border-sage/10">
+                    <p className="text-[9px] uppercase tracking-widest font-bold text-ink/30 mb-1">Password</p>
+                    <p className="text-sm font-mono font-medium">{meetingPassword}</p>
+                  </div>
+                )}
+                <p className="text-[9px] text-ink/30 font-light mt-3">
+                  Save this link. You&apos;ll also find it in your Sessions tab.
+                </p>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row gap-3 mt-6">
+              {meetingLink && (
+                <a
+                  href={meetingLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 inline-flex items-center justify-center bg-terra hover:bg-terra-dark text-cream px-6 py-3 rounded-full font-medium text-sm gap-2 transition-colors"
+                >
+                  <Video className="w-4 h-4" strokeWidth={1.5} />
+                  Open {getVideoProviderLabel(meetingProvider)}
+                </a>
+              )}
+              <Button
+                onClick={() => setShowPaymentStep(true)}
+                className={`${meetingLink ? "flex-1" : ""} bg-sage hover:bg-sage-dark text-cream px-8 py-3 rounded-full font-medium text-sm gap-2`}
+              >
+                <Wallet className="w-4 h-4" strokeWidth={1.5} />
+                Pay via EFT
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+              </Button>
+            </div>
           </div>
         ) : showPaymentStep ? (
           <div className="py-4">
@@ -500,7 +583,7 @@ function BookingModal({
             </div>
 
             {/* Mode Selection */}
-            <div className="mb-8">
+            <div className="mb-6">
               <label className="text-[10px] uppercase tracking-widest font-bold text-ink/40 mb-3 block">
                 Session Mode
               </label>
@@ -528,6 +611,47 @@ function BookingModal({
               </div>
             </div>
 
+            {/* Video Call Provider Selection (only when Video Call mode) */}
+            {selectedMode === "Video Call" && (
+              <div className="mb-8">
+                <label className="text-[10px] uppercase tracking-widest font-bold text-ink/40 mb-3 block">
+                  Video Platform
+                </label>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setSelectedVideoProvider("google_meet")}
+                    className={`flex-1 py-3 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all ${
+                      selectedVideoProvider === "google_meet"
+                        ? "bg-sage text-cream"
+                        : "bg-white border border-sage/10 text-ink/60 hover:border-sage/30"
+                    }`}
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 2v1l-8 5-8-5V5h16zm0 14H4V8l8 5 8-5v13z" opacity="0"/>
+                      <path d="M12 14l8-5V5H4v4l8 5z" opacity="0"/>
+                      <rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+                      <path d="M4 7l8 5 8-5" stroke="currentColor" strokeWidth="1.5" fill="none"/>
+                    </svg>
+                    Google Meet
+                  </button>
+                  <button
+                    onClick={() => setSelectedVideoProvider("zoom")}
+                    className={`flex-1 py-3 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all ${
+                      selectedVideoProvider === "zoom"
+                        ? "bg-sage text-cream"
+                        : "bg-white border border-sage/10 text-ink/60 hover:border-sage/30"
+                    }`}
+                  >
+                    <Video className="w-4 h-4" strokeWidth={1.5} />
+                    Zoom
+                  </button>
+                </div>
+                <p className="text-[9px] text-ink/30 font-light mt-2">
+                  A {selectedVideoProvider === "google_meet" ? "Google Meet" : "Zoom"} link will be generated for your session.
+                </p>
+              </div>
+            )}
+
             {/* Price Summary */}
             <div className="bg-white rounded-2xl p-5 border border-sage/5 mb-6">
               <div className="flex justify-between items-center">
@@ -542,10 +666,17 @@ function BookingModal({
 
             <Button
               onClick={handleConfirm}
-              disabled={!selectedDate || !selectedTime}
+              disabled={!selectedDate || !selectedTime || isCreatingMeeting}
               className="w-full bg-sage hover:bg-sage-dark text-cream py-4 rounded-xl font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Confirm Booking
+              {isCreatingMeeting ? (
+                <span className="flex items-center gap-2">
+                  <span className="w-4 h-4 border-2 border-cream/30 border-t-cream rounded-full animate-spin" />
+                  Creating meeting...
+                </span>
+              ) : (
+                "Confirm Booking"
+              )}
             </Button>
           </>
         )}

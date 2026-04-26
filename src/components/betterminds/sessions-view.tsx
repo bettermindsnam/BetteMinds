@@ -17,7 +17,10 @@ import {
   Check,
   Building2,
   X,
+  ExternalLink,
+  MonitorPlay,
 } from "lucide-react";
+import { getVideoProviderLabel, isVideoCallMode } from "@/lib/video-call";
 import { Button } from "@/components/ui/button";
 
 const statusConfig = {
@@ -271,7 +274,19 @@ export function SessionsView() {
                       </button>
                     )}
                   </div>
-                  <div className="col-span-1 flex items-center justify-end">
+                  <div className="col-span-1 flex items-center justify-end gap-2">
+                    {/* Join Call Button for confirmed/pending video calls */}
+                    {isVideoCallMode(session.mode) && session.meetingLink && (session.status === "confirmed" || session.status === "pending") && (
+                      <a
+                        href={session.meetingLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 bg-sage text-cream text-[9px] font-bold uppercase px-3 py-1.5 rounded-full hover:bg-sage-dark transition-colors"
+                      >
+                        <MonitorPlay className="w-3 h-3" strokeWidth={1.5} />
+                        Join
+                      </a>
+                    )}
                     <span
                       className={`${status.bg} ${status.text} text-[10px] font-bold uppercase px-3 py-1 rounded-full`}
                     >
@@ -279,6 +294,39 @@ export function SessionsView() {
                     </span>
                   </div>
                 </motion.div>
+
+                {/* Video Call Info Banner for confirmed sessions */}
+                {isVideoCallMode(session.mode) && session.meetingLink && session.status === "confirmed" && (
+                  <div className="px-6 pb-3">
+                    <div className="bg-sage/5 rounded-xl p-3 flex items-center gap-3 border border-sage/10">
+                      <div className="w-8 h-8 rounded-full bg-sage/10 flex items-center justify-center shrink-0">
+                        <Video className="w-4 h-4 text-sage" strokeWidth={1.5} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-sage">
+                          {session.meetingProvider ? getVideoProviderLabel(session.meetingProvider) : "Video Call"} Ready
+                        </p>
+                        <p className="text-[10px] text-ink/40 font-light truncate">
+                          {session.meetingLink}
+                        </p>
+                        {session.meetingPassword && (
+                          <p className="text-[10px] text-ink/30 font-light">
+                            Password: <span className="font-mono">{session.meetingPassword}</span>
+                          </p>
+                        )}
+                      </div>
+                      <a
+                        href={session.meetingLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 flex items-center gap-1.5 bg-sage hover:bg-sage-dark text-cream text-[9px] font-bold uppercase px-4 py-2 rounded-full transition-colors"
+                      >
+                        <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
+                        Join Now
+                      </a>
+                    </div>
+                  </div>
+                )}
 
                 {/* EFT Payment Instructions (expanded) */}
                 {isPayNowOpen && (

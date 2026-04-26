@@ -14,6 +14,7 @@ import AdminPortal from "@/components/betterminds/admin-portal";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, MessageCircle } from "lucide-react";
 import { getEmergencyWhatsAppUrl } from "@/lib/emergency";
+import { ErrorBoundary } from "@/components/betterminds/error-boundary";
 
 // ─── Notification Dropdown ───
 function NotificationDropdown() {
@@ -91,6 +92,7 @@ function ClientPortal() {
   const { activeView } = useAppStore();
 
   return (
+    <ErrorBoundary>
     <div data-theme="client" className="flex min-h-screen flex-col md:flex-row">
       <ClientSidebar />
       <ClientMobileHeader />
@@ -157,11 +159,20 @@ function ClientPortal() {
       </main>
       <ClientMobileTabBar />
     </div>
+    </ErrorBoundary>
   );
 }
 
 // ─── Main Page ───
 export default function Home() {
+  return (
+    <ErrorBoundary>
+      <HomeContent />
+    </ErrorBoundary>
+  );
+}
+
+function HomeContent() {
   const { phase, onboardingComplete } = useAppStore();
 
   // Show onboarding if not complete

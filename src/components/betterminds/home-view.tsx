@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { getEmergencyWhatsAppUrl } from "@/lib/emergency";
+import { getVideoProviderLabel, isVideoCallMode } from "@/lib/video-call";
 
 const moodOptions = [
   { emoji: "😊", label: "Good" },
@@ -136,12 +137,25 @@ export function HomeView() {
                 )}
               </div>
 
-              <Button
-                className="w-full md:w-auto bg-sage hover:bg-sage-dark text-cream px-12 py-4 rounded-full font-medium active:scale-95 transition-all shadow-lg shadow-sage/10 text-sm"
-                onClick={() => {}}
-              >
-                Join secure room
-              </Button>
+              {/* Video Call Join Button */}
+              {isVideoCallMode(todaySession.mode) && todaySession.meetingLink ? (
+                <a
+                  href={todaySession.meetingLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 w-full md:w-auto bg-sage hover:bg-sage-dark text-cream px-12 py-4 rounded-full font-medium active:scale-95 transition-all shadow-lg shadow-sage/10 text-sm"
+                >
+                  <Video className="w-5 h-5" strokeWidth={1.5} />
+                  Join {todaySession.meetingProvider ? getVideoProviderLabel(todaySession.meetingProvider) : "Video Call"}
+                </a>
+              ) : (
+                <Button
+                  className="w-full md:w-auto bg-sage hover:bg-sage-dark text-cream px-12 py-4 rounded-full font-medium active:scale-95 transition-all shadow-lg shadow-sage/10 text-sm"
+                  onClick={() => setActiveView("sessions")}
+                >
+                  View Session Details
+                </Button>
+              )}
             </div>
           </div>
 

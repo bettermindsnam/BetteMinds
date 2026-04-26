@@ -31,6 +31,11 @@ export interface Session {
   referenceId?: string;
   paymentStatus?: "unpaid" | "pending_verification" | "paid" | "refunded";
   amount?: number;
+  // Video Call
+  meetingLink?: string;
+  meetingProvider?: "google_meet" | "zoom";
+  meetingId?: string;
+  meetingPassword?: string;
 }
 
 export interface Patient {
@@ -215,6 +220,9 @@ export const sessions: Session[] = [
     referenceId: "BM-10291",
     paymentStatus: "paid",
     amount: 900,
+    meetingLink: "https://meet.google.com/bm-abc-defg-hij",
+    meetingProvider: "google_meet",
+    meetingId: "BM-GM-ABC123-XYZ9",
   },
   {
     id: "2",
@@ -239,6 +247,10 @@ export const sessions: Session[] = [
     referenceId: "BM-10293",
     paymentStatus: "unpaid",
     amount: 950,
+    meetingLink: "https://zoom.us/j/BM123456789",
+    meetingProvider: "zoom",
+    meetingId: "BM-ZM-ZMN456-ABC7",
+    meetingPassword: "bmX7k2pQ",
   },
   {
     id: "4",
@@ -251,6 +263,9 @@ export const sessions: Session[] = [
     referenceId: "BM-10288",
     paymentStatus: "paid",
     amount: 680,
+    meetingLink: "https://meet.google.com/bm-xyz-abcd-efg",
+    meetingProvider: "google_meet",
+    meetingId: "BM-GM-OLD123-SESS",
   },
 ];
 
