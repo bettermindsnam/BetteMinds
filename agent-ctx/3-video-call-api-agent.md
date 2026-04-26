@@ -10,9 +10,9 @@ Create video call API routes that support both Google Meet and Zoom.
 
 ## Key Decisions
 - Used graceful fallback pattern: check for real API credentials, fall back to mock links if not configured
-- Mock Google Meet format: `https://meet.google.com/bm-xxx-xxxx-xxx`
+- Mock Google Meet format: `https://meet.google.com/gd-xxx-xxxx-xxx`
 - Mock Zoom format: `https://zoom.us/j/BMXXXXXXXXX` with random 8-char password
-- Meeting ID format: `BM-{GM|ZM}-{6-char alphanumeric}-{4-char timestamp}`
+- Meeting ID format: `gd-{GM|ZM}-{6-char alphanumeric}-{4-char timestamp}`
 - Added detailed JSDoc comments with full integration code examples for both Google Calendar API and Zoom Server-to-Server OAuth
 - Status endpoint uses in-memory Map for dev, deterministic mock status from meetingId hash
 - All code follows existing project API route style (NextResponse, try/catch, console.error)
@@ -24,3 +24,4 @@ Create video call API routes that support both Google Meet and Zoom.
 - Error handling: ✅ Missing fields (400), invalid provider (400), missing meetingId (400)
 - Lint: ✅ 0 errors
 - Dev server: ✅ Compiling
+

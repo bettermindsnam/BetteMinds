@@ -1,6 +1,6 @@
-# BetterMinds Brand System
+# Gemsweb Digital Brand System
 
-How BetterMinds looks, sounds, and feels.
+How Gemsweb Digital looks, sounds, and feels.
 
 A living guide for designers, journalists, and partners. These are the commitments that make our brand recognisable, trustworthy, and genuinely Namibian.
 
@@ -135,4 +135,5 @@ Lines we never cross.
 
 ---
 
-BetterMinds brand system — designed and maintained by GemsWeb Digital.
+Gemsweb Digital brand system — designed and maintained by GemsWeb Digital.
+

@@ -1,80 +1,48 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { createGoogleMeetEvent } from "@/lib/video-call.server";
 
 export async function GET() {
   try {
-    const sessions = await db.session.findMany({
+    const session = await auth.api.getSession({
+      headers: await headers()
+    });
+
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const sessions = await db.therapySession.findMany({
+      where: {
+        userId: session.user.id
+      },
       include: {
         therapist: true,
       },
       orderBy: { dateTime: "asc" },
     });
     return NextResponse.json(sessions);
-  } catch {
-    // Return mock data if database is empty
-    return NextResponse.json([
-      {
-        id: "1",
-        userId: "demo",
-        therapistId: "3",
-        dateTime: new Date().toISOString(),
-        duration: 50,
-        mode: "Video Call",
-        status: "confirmed",
-        therapist: {
-          initials: "SS",
-          name: "Dr. S. Shikongo",
-          specialty: "Clinical Psychologist",
-        },
-      },
-      {
-        id: "2",
-        userId: "demo",
-        therapistId: "1",
-        dateTime: new Date(Date.now() + 2 * 86400000).toISOString(),
-        duration: 50,
-        mode: "In-Person",
-        status: "pending",
-        therapist: {
-          initials: "MK",
-          name: "Dr. Martha Kandjii",
-          specialty: "Clinical Specialist",
-        },
-      },
-      {
-        id: "3",
-        userId: "demo",
-        therapistId: "6",
-        dateTime: new Date(Date.now() + 3 * 86400000).toISOString(),
-        duration: 50,
-        mode: "Video Call",
-        status: "pending",
-        therapist: {
-          initials: "TN",
-          name: "Dr. T. Ndlovu",
-          specialty: "Relationship Therapist",
-        },
-      },
-      {
-        id: "4",
-        userId: "demo",
-        therapistId: "4",
-        dateTime: new Date(Date.now() - 7 * 86400000).toISOString(),
-        duration: 50,
-        mode: "Video Call",
-        status: "completed",
-        therapist: {
-          initials: "KH",
-          name: "Dr. K. Hengari",
-          specialty: "Youth Counselor",
-        },
-      },
-    ]);
+  } catch (error) {
+    console.error("Error fetching sessions:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch sessions" },
+      { status: 500 }
+    );
   }
 }
 
 export async function POST(request: Request) {
   try {
+    const session = await auth.api.getSession({
+      headers: await headers()
+    });
+
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
     const { therapistId, dateTime, mode } = body;
 
@@ -85,20 +53,53 @@ export async function POST(request: Request) {
       );
     }
 
-    const session = await db.session.create({
+    // Get the therapist details
+    const therapistProfile = await db.therapistProfile.findUnique({
+      where: { id: therapistId },
+    });
+
+    if (!therapistProfile) {
+      return NextResponse.json({ error: "Therapist not found" }, { status: 404 });
+    }
+
+    // 1. Generate Video Call Link using Google Calendar API (or fallback)
+    let meetingLink = "";
+    let meetingProvider = "google_meet";
+    let meetingId = "";
+
+    if (mode === "Video Call") {
+      const videoResponse = await createGoogleMeetEvent({
+        provider: "google_meet",
+        sessionId: `temp-${Date.now()}`,
+        therapistName: therapistProfile.title || "Therapist",
+        clientName: session.user.name || "Client",
+        dateTime,
+        duration: 50,
+      });
+
+      meetingLink = videoResponse.meetingLink;
+      meetingProvider = videoResponse.provider;
+      meetingId = videoResponse.meetingId;
+    }
+
+    // 2. Save Session to Database
+    const therapySession = await db.therapySession.create({
       data: {
-        userId: "demo",
+        userId: session.user.id,
         therapistId,
         dateTime: new Date(dateTime),
         mode,
         status: "pending",
+        meetingLink: meetingLink || null,
+        meetingProvider: meetingProvider || null,
+        meetingId: meetingId || null,
       },
       include: {
         therapist: true,
       },
     });
 
-    return NextResponse.json(session, { status: 201 });
+    return NextResponse.json(therapySession, { status: 201 });
   } catch (error) {
     console.error("Error creating session:", error);
     return NextResponse.json(

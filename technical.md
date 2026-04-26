@@ -1,7 +1,7 @@
-# BetterMinds — Technical Documentation
+# Gemsweb Digital — Technical Documentation
 
 ## Project Overview
-BetterMinds (app.betterminds.com.na) is a Namibian mental health platform operating as an "E-Office Bridge" connecting HPCNA-verified therapists with clients.
+Gemsweb Digital (app.Gemsweb Digital.com.na) is a Namibian mental health platform operating as an "E-Office Bridge" connecting HPCNA-verified therapists with clients.
 
 ## Architecture
 - **Framework**: Next.js 16 with App Router
@@ -33,15 +33,15 @@ BetterMinds (app.betterminds.com.na) is a Namibian mental health platform operat
 - **DailyCheckin**: Mood tracking
 
 ## EFT Payment Bridge
-1. Client books session → receives unique reference (BM-XXXXX)
-2. Client pays via EFT to BetterMinds Trust Account (Bank Windhoek)
+1. Client books session → receives unique reference (gd-XXXXX)
+2. Client pays via EFT to Gemsweb Digital Trust Account (Bank Windhoek)
 3. Admin verifies payment against bank statement
 4. Therapist claims payout from dashboard
 5. Weekly settlement processed every Friday
 
 ### Trust Account Details
 - Bank: Bank Windhoek
-- Account: BetterMinds Trust Account
+- Account: Gemsweb Digital Trust Account
 - All payments verified by Admin before session confirmation
 
 ## API Routes
@@ -105,5 +105,7 @@ npx skills add supabase/agent-skills
 
 ## Deployment
 - Hosting: Supabase (PostgreSQL migration from SQLite)
-- Domain: app.betterminds.com.na
+- Domain: app.Gemsweb Digital.com.na
 - Designer: GemsWeb Digital
+
+

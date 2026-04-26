@@ -25,7 +25,7 @@ function getOrCreateMeetingStatus(meetingId: string): MeetingStatus {
     provider: isZoom ? "zoom" : "google_meet",
     meetingLink: isZoom
       ? `https://zoom.us/j/BM${meetingId.replace(/[^0-9]/g, "").slice(0, 9)}`
-      : `https://meet.google.com/bm-${meetingId.slice(-3)}-${meetingId.slice(-7, -3)}-${meetingId.slice(-10, -7)}`,
+      : `https://meet.google.com/gd-${meetingId.slice(-3)}-${meetingId.slice(-7, -3)}-${meetingId.slice(-10, -7)}`,
     ...(derivedStatus === "active" && {
       startedAt: new Date().toISOString(),
       participantCount: 2,
@@ -66,3 +66,4 @@ export async function GET(request: Request) {
     );
   }
 }
+

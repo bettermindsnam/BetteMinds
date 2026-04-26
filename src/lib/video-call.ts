@@ -1,4 +1,4 @@
-// BetterMinds Video Call Utilities
+// Gemsweb Digital Video Call Utilities
 // Supports Google Meet and Zoom with graceful dev fallbacks
 // Ready for real API integration when credentials are added
 
@@ -76,7 +76,7 @@ export function isVideoCallProvider(
 
 /**
  * Generate a unique meeting ID
- * Format: BM-{provider prefix}-{random alphanumeric}-{timestamp suffix}
+ * Format: gd-{provider prefix}-{random alphanumeric}-{timestamp suffix}
  */
 export function generateMeetingId(provider: VideoCallProvider): string {
   const prefix = provider === "google_meet" ? "GM" : "ZM";
@@ -85,14 +85,14 @@ export function generateMeetingId(provider: VideoCallProvider): string {
     chars.charAt(Math.floor(Math.random() * chars.length))
   ).join("");
   const timestamp = Date.now().toString(36).toUpperCase().slice(-4);
-  return `BM-${prefix}-${randomPart}-${timestamp}`;
+  return `gd-${prefix}-${randomPart}-${timestamp}`;
 }
 
 // ─── Mock Link Generators (Dev Fallbacks) ────────────────────────────────────
 
 /**
  * Generate a mock Google Meet link for development
- * Format: https://meet.google.com/bm-xxx-xxx
+ * Format: https://meet.google.com/gd-xxx-xxx
  *
  * When real credentials are available, replace with Google Calendar API:
  * 1. Use OAuth2 service account credentials
@@ -113,7 +113,7 @@ export function generateGoogleMeetLink(): string {
   const part2 = seg(4, alpha + numeric);
   const part3 = seg(3, alpha + numeric);
 
-  return `https://meet.google.com/bm-${part1}-${part2}-${part3}`;
+  return `https://meet.google.com/gd-${part1}-${part2}-${part3}`;
 }
 
 /**
@@ -152,146 +152,13 @@ export function generateZoomLink(): {
 
 /**
  * Create a Google Meet via Google Calendar API
- * TODO: Implement when OAuth2 service account credentials are configured
- *
- * Required environment variables:
- * - GOOGLE_CLIENT_EMAIL: Service account email
- * - GOOGLE_PRIVATE_KEY: Service account private key
- * - GOOGLE_CALENDAR_ID: Calendar ID for scheduling
- *
- * Example implementation:
- * ```typescript
- * import { google } from 'googleapis';
- *
- * const auth = new google.auth.JWT(
- *   process.env.GOOGLE_CLIENT_EMAIL,
- *   undefined,
- *   process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
- *   ['https://www.googleapis.com/auth/calendar']
- * );
- *
- * const calendar = google.calendar({ version: 'v3', auth });
- * const event = await calendar.events.insert({
- *   calendarId: process.env.GOOGLE_CALENDAR_ID!,
- *   requestBody: {
- *     summary: `BetterMinds Session: ${therapistName} & ${clientName}`,
- *     start: { dateTime: dateTime },
- *     end: { dateTime: endDateTime },
- *     conferenceData: {
- *       createRequest: {
- *         requestId: crypto.randomUUID(),
- *         conferenceSolutionKey: { type: 'hangoutsMeet' },
- *       },
- *     },
- *   },
- *   conferenceDataVersion: 1,
- * });
- *
- * return event.data.hangoutLink!;
- * ```
+ * Note: Implementation moved to video-call.server.ts for SSR compatibility
  */
-export async function createGoogleMeetEvent(
-  _request: CreateVideoCallRequest
-): Promise<VideoCallResponse> {
-  // Check if real Google credentials are available
-  if (
-    process.env.GOOGLE_CLIENT_EMAIL &&
-    process.env.GOOGLE_PRIVATE_KEY &&
-    process.env.GOOGLE_CALENDAR_ID
-  ) {
-    // TODO: Implement real Google Calendar API integration
-    // For now, fall through to mock
-    console.info(
-      "[video-call] Google credentials detected but integration not yet implemented. Using mock."
-    );
-  }
-
-  // Development fallback
-  const link = generateGoogleMeetLink();
-  const meetingId = generateMeetingId("google_meet");
-
-  return {
-    meetingLink: link,
-    provider: "google_meet",
-    meetingId,
-  };
-}
 
 /**
  * Create a Zoom meeting via Server-to-Server OAuth
- * TODO: Implement when Zoom OAuth credentials are configured
- *
- * Required environment variables:
- * - ZOOM_ACCOUNT_ID: Zoom account ID
- * - ZOOM_CLIENT_ID: Server-to-Server OAuth client ID
- * - ZOOM_CLIENT_SECRET: Server-to-Server OAuth client secret
- *
- * Example implementation:
- * ```typescript
- * // Step 1: Get access token
- * const tokenResponse = await fetch('https://zoom.us/oauth/token', {
- *   method: 'POST',
- *   headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
- *   body: new URLSearchParams({
- *     grant_type: 'account_credentials',
- *     account_id: process.env.ZOOM_ACCOUNT_ID!,
- *   }),
- *   auth: `${process.env.ZOOM_CLIENT_ID}:${process.env.ZOOM_CLIENT_SECRET}`,
- * });
- * const { access_token } = await tokenResponse.json();
- *
- * // Step 2: Create meeting
- * const meetingResponse = await fetch(`https://api.zoom.us/v2/users/me/meetings`, {
- *   method: 'POST',
- *   headers: {
- *     Authorization: `Bearer ${access_token}`,
- *     'Content-Type': 'application/json',
- *   },
- *   body: JSON.stringify({
- *     topic: `BetterMinds Session: ${therapistName} & ${clientName}`,
- *     type: 2, // Scheduled meeting
- *     start_time: dateTime,
- *     duration: duration,
- *     settings: {
- *       join_before_host: false,
- *       waiting_room: true,
- *       mute_upon_entry: true,
- *     },
- *   }),
- * });
- * const meeting = await meetingResponse.json();
- *
- * return {
- *   meetingLink: meeting.join_url,
- *   meetingId: `BM-ZM-${meeting.id}`,
- *   password: meeting.password,
- * };
- * ```
+ * Note: Implementation moved to video-call.server.ts for SSR compatibility
  */
-export async function createZoomMeeting(
-  _request: CreateVideoCallRequest
-): Promise<VideoCallResponse> {
-  // Check if real Zoom credentials are available
-  if (
-    process.env.ZOOM_ACCOUNT_ID &&
-    process.env.ZOOM_CLIENT_ID &&
-    process.env.ZOOM_CLIENT_SECRET
-  ) {
-    // TODO: Implement real Zoom Server-to-Server OAuth integration
-    // For now, fall through to mock
-    console.info(
-      "[video-call] Zoom credentials detected but integration not yet implemented. Using mock."
-    );
-  }
 
-  // Development fallback
-  const { link, password } = generateZoomLink();
-  const meetingId = generateMeetingId("zoom");
 
-  return {
-    meetingLink: link,
-    provider: "zoom",
-    meetingId,
-    password,
-  };
-}
+

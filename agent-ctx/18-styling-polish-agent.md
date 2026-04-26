@@ -15,10 +15,11 @@
 5. **Client sidebar divider** (`sidebar.tsx`): Added `<div className="mx-6 border-t border-sage/5" />` between nav items and Emergency WhatsApp section.
 
 ## Files Modified
-- `/home/z/my-project/src/components/betterminds/onboarding.tsx`
-- `/home/z/my-project/src/components/betterminds/explore-view.tsx`
-- `/home/z/my-project/src/components/betterminds/emergency-view.tsx`
-- `/home/z/my-project/src/components/betterminds/sidebar.tsx`
+- `/home/z/my-project/src/components/Gemsweb Digital/onboarding.tsx`
+- `/home/z/my-project/src/components/Gemsweb Digital/explore-view.tsx`
+- `/home/z/my-project/src/components/Gemsweb Digital/emergency-view.tsx`
+- `/home/z/my-project/src/components/Gemsweb Digital/sidebar.tsx`
 
 ## Lint Status
 - Clean (0 errors)
+

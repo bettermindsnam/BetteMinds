@@ -5,7 +5,7 @@ Updated the Therapist Portal with E-Office Bridge features including earnings tr
 
 ## Changes Made
 
-### File: `src/components/betterminds/therapist-portal.tsx`
+### File: `src/components/Gemsweb Digital/therapist-portal.tsx`
 
 1. **New imports**: Added `Wallet`, `Banknote`, `TrendingUp`, `Building2`, `Lock` from lucide-react
 2. **Updated data import**: Added `transactions` from data.ts
@@ -23,7 +23,7 @@ Updated the Therapist Portal with E-Office Bridge features including earnings tr
 8. **Updated TherapistViewRenderer**: Added `therapistView === "earnings"` route
 9. **Updated footer**: Changed credit to "GemsWeb Digital"
 
-### File: `src/components/betterminds/data.ts`
+### File: `src/components/Gemsweb Digital/data.ts`
 - Transaction interface and data already existed - no changes needed
 
 ## Brand Compliance
@@ -39,3 +39,4 @@ Updated the Therapist Portal with E-Office Bridge features including earnings tr
 ## Lint & Build
 - ESLint passes clean
 - Dev server compiles successfully
+

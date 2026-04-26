@@ -1,4 +1,4 @@
-# BetterMinds - Worklog
+# betterminds.com.na - Worklog
 
 ---
 Task ID: 1
@@ -17,7 +17,7 @@ Stage Summary:
 ---
 Task ID: 2
 Agent: Main Agent
-Task: Build BetterMinds Tri-Portal Architecture
+Task: Build Gemsweb Digital Tri-Portal Architecture
 
 Work Log:
 - Updated Prisma schema with tri-portal models
@@ -103,7 +103,7 @@ Stage Summary:
 ---
 Task ID: 2
 Agent: Onboarding Update Agent
-Task: Update BetterMinds Onboarding Flow - Multi-select Concerns & Languages
+Task: Update Gemsweb Digital Onboarding Flow - Multi-select Concerns & Languages
 
 Work Log:
 - Updated app-store.ts: changed `clientConcern: string` → `clientConcerns: string[]`, `clientLanguage: string` → `clientLanguages: string[]`
@@ -139,7 +139,7 @@ Work Log:
 - Created EmergencyView component (emergency-view.tsx) with:
   - "Crisis Support" header with sage-underline
   - Emergency WhatsApp CTA button using getEmergencyWhatsAppUrl()
-  - 4 Namibian crisis resource cards (BetterMinds, Lifeline, Childline, GBV Hotline)
+  - 4 Namibian crisis resource cards (Gemsweb Digital, Lifeline, Childline, GBV Hotline)
   - 3-step "What to do in a crisis" guide
   - Calming message: "It takes courage to ask for help. We're here."
   - NDPA 2020 compliance notice
@@ -173,7 +173,7 @@ Stage Summary:
 - All existing portal functionality preserved
 
 Current Project Status:
-- Full BetterMinds tri-portal application with:
+- Full Gemsweb Digital tri-portal application with:
   - Client: Multi-select concerns (16 options), multi-language (10 Namibian languages), EFT payments, crisis support page, sign out
   - Therapist: E-Office, earnings/payouts, banking details, sign out
   - Admin: Financial oversight, EFT reconciliation, verification queue, green/white logo on dark sidebar, sign out
@@ -469,7 +469,7 @@ Stage Summary:
 - All brand system compliant, lint clean
 
 Current Project Status:
-- Full BetterMinds tri-portal application with comprehensive onboarding
+- Full Gemsweb Digital tri-portal application with comprehensive onboarding
 - Client: Multi-concern/language, EFT payments, notification bell, profile preferences, crisis support
 - Therapist: HPCNA certificate upload, multi-language, portrait, banking, review & submit, mobile menu
 - Admin: System overview, NDPA compliance, EFT reconciliation, verification queue, mobile menu
@@ -585,7 +585,7 @@ Work Log:
   3. Supabase — URL, anon key, service role key, DB password (project ref: grivhcxbqnonnvdcnrau)
   4. Google Calendar / Meet API — OAuth credentials, refresh token, calendar ID
   5. Zoom API — Server-to-Server OAuth account ID, client ID, client secret
-  6. BetterMinds Config — Trust account details (Bank Windhoek 8301-234-567), emergency WhatsApp (264853411522), admin access code
+  6. Gemsweb Digital Config — Trust account details (Bank Windhoek 8301-234-567), emergency WhatsApp (264853411522), admin access code
   7. Vercel-specific — VERCEL_URL, VERCEL, VERCEL_ENV (auto-provided, no setup needed)
 - Included comments explaining every variable's purpose
 - Added deployment checklist at the bottom
@@ -605,9 +605,9 @@ Task: Create Video Call API Routes for Google Meet and Zoom
 Work Log:
 - Created `/home/z/my-project/src/lib/video-call.ts` — Shared video call utilities with:
   - Type definitions: VideoCallProvider, VideoCallResponse, CreateVideoCallRequest, MeetingStatus
-  - `generateGoogleMeetLink()` — Mock Google Meet link generator (format: https://meet.google.com/bm-xxx-xxxx-xxx)
+  - `generateGoogleMeetLink()` — Mock Google Meet link generator (format: https://meet.google.com/gd-xxx-xxxx-xxx)
   - `generateZoomLink()` — Mock Zoom link generator (format: https://zoom.us/j/BMXXXXXXXXX with random password)
-  - `generateMeetingId()` — Unique meeting ID generator (format: BM-{GM|ZM}-{random}-{timestamp})
+  - `generateMeetingId()` — Unique meeting ID generator (format: gd-{GM|ZM}-{random}-{timestamp})
   - `isVideoCallMode()` — Checks if a session mode requires video (matches "video call", "video", "online", "virtual")
   - `getVideoProviderLabel()` — Display label lookup ("google_meet" → "Google Meet", "zoom" → "Zoom")
   - `isVideoCallProvider()` — Type guard for VideoCallProvider
@@ -632,7 +632,7 @@ Work Log:
 - Tested all endpoints with curl:
   - POST /api/video-call/create with google_meet → returns mock Google Meet link
   - POST /api/video-call/create with zoom → returns mock Zoom link with password
-  - GET /api/video-call/status?meetingId=BM-GM-xxx → returns mock status
+  - GET /api/video-call/status?meetingId=gd-GM-xxx → returns mock status
   - Error handling validated: missing fields (400), invalid provider (400), missing meetingId (400)
 - Lint clean (0 errors), dev server compiling
 
@@ -640,7 +640,7 @@ Stage Summary:
 - Video call API infrastructure fully functional with graceful dev fallbacks
 - Two API routes: POST /api/video-call/create and GET /api/video-call/status
 - Shared utility library with types, generators, and integration placeholders
-- Google Meet: Mock links in format https://meet.google.com/bm-xxx-xxxx-xxx
+- Google Meet: Mock links in format https://meet.google.com/gd-xxx-xxxx-xxx
 - Zoom: Mock links in format https://zoom.us/j/BMXXXXXXXXX with random password
 - Ready for real API integration: environment variable checks and detailed implementation comments included
 - All code follows existing project API route style
@@ -664,7 +664,7 @@ Work Log:
 - Updated Prisma schema: added meetingLink, meetingProvider, meetingId, meetingPassword to Session model; added preferredVideoProvider to TherapistProfile
 - Created ErrorBoundary component (error-boundary.tsx): React error boundary with graceful fallback UI, dev error message display, try again/reload buttons
 - Wrapped ClientPortal and HomeContent in ErrorBoundary
-- Created .env.example with 7 sections: Database, NextAuth, Supabase, Google Calendar/Meet API, Zoom API, BetterMinds Config, Vercel-specific
+- Created .env.example with 7 sections: Database, NextAuth, Supabase, Google Calendar/Meet API, Zoom API, Gemsweb Digital Config, Vercel-specific
 - Pushed Prisma schema changes to SQLite database
 - Lint clean (0 errors), dev server compiling
 
@@ -680,7 +680,7 @@ Stage Summary:
 - .env.example documents all required environment variables
 
 Current Project Status:
-- Full BetterMinds tri-portal application with video call integration
+- Full Gemsweb Digital tri-portal application with video call integration
 - Client: Multi-concern/language, EFT payments, video call join buttons, crisis support
 - Therapist: HPCNA certificate upload, video call start links, earnings/payouts
 - Admin: Financial oversight, EFT reconciliation, verification queue
@@ -697,3 +697,5 @@ Unresolved Issues / Next Steps:
 - Add session rescheduling/cancellation with video call link updates
 - Add data export for NDPA 2020 compliance
 - Add more detailed financial reporting for admin
+
+

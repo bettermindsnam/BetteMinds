@@ -24,6 +24,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { clearDemoSession } from "@/lib/demo-auth";
 
 interface SettingRowProps {
   icon: React.ElementType;
@@ -52,8 +54,9 @@ function SettingRow({ icon: Icon, label, description, children }: SettingRowProp
 }
 
 export function ProfileView() {
-  const { anonymousMode, setAnonymousMode, dataSharing, setDataSharing, setActiveRole, clientConcerns, clientLanguages } =
+  const { anonymousMode, setAnonymousMode, dataSharing, setDataSharing, clientConcerns, clientLanguages, clientProfilePhoto, resetAppState } =
     useAppStore();
+  const router = useRouter();
   const [notifications, setNotifications] = useState(true);
   const [sessionReminders, setSessionReminders] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
@@ -85,9 +88,17 @@ export function ProfileView() {
         {/* Profile Header */}
         <div className="flex items-center gap-6 md:gap-8 mb-10">
           <div className="relative">
-            <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center font-display text-3xl font-semibold text-sage border border-sage/10 shadow-sm">
-              JD
-            </div>
+            {clientProfilePhoto ? (
+              <img
+                src={clientProfilePhoto}
+                alt="Client profile"
+                className="w-24 h-24 rounded-full object-cover border border-sage/10 shadow-sm"
+              />
+            ) : (
+              <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center font-display text-3xl font-semibold text-sage border border-sage/10 shadow-sm">
+                JD
+              </div>
+            )}
             <button className="absolute -bottom-1 -right-1 w-8 h-8 bg-sage text-cream rounded-full flex items-center justify-center shadow-lg hover:bg-sage-dark transition-colors">
               <Camera className="w-4 h-4" strokeWidth={1.5} />
             </button>
@@ -346,10 +357,9 @@ export function ProfileView() {
         <Button
           variant="ghost"
           onClick={() => {
-            setActiveRole(null);
-            useAppStore.getState().setPhase("role-select");
-            useAppStore.getState().setOnboardingComplete(false);
-            useAppStore.getState().setActiveView("home");
+            clearDemoSession();
+            resetAppState();
+            router.push("/onboarding");
           }}
           className="w-full text-destructive/60 hover:text-destructive hover:bg-destructive/5 py-4 text-sm font-medium gap-2 mt-2"
         >

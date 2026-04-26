@@ -14,7 +14,7 @@ Added 4 new fields with setters and defaults:
 - `therapistCertificate: string | null` (default: `null`)
 - `therapistCertificateName: string` (default: `""`)
 
-### 2. Onboarding Changes (`src/components/betterminds/onboarding.tsx`)
+### 2. Onboarding Changes (`src/components/Gemsweb Digital/onboarding.tsx`)
 
 **Step 2 (Enhanced):** Added Specialty dropdown (10 options: Clinical Psychology, Trauma & Family Therapy, etc.) and Title dropdown (5 options: Dr., Prof., Mr., Mrs., Ms.) alongside existing HPCNA number and rate inputs. Continue button disabled until HPCNA, specialty, and title are all filled.
 
@@ -45,3 +45,4 @@ Added 4 new fields with setters and defaults:
 ## Verification
 - Lint: 0 errors
 - Dev server: Compiling successfully
+

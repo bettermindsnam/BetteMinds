@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 
 async function seed() {
-  console.log("🌱 Seeding BetterMinds Tri-Portal...\n");
+  console.log("🌱 Seeding Gemsweb Digital Tri-Portal...\n");
 
   // ─── Create Users ───
   const clientUser = await db.user.upsert({
@@ -31,10 +31,10 @@ async function seed() {
   });
 
   const adminUser = await db.user.upsert({
-    where: { email: "admin@betterminds.com.na" },
+    where: { email: "admin@Gemsweb Digital.com.na" },
     update: {},
     create: {
-      email: "admin@betterminds.com.na",
+      email: "admin@Gemsweb Digital.com.na",
       name: "Admin Nambatu",
       initials: "AN",
       role: "superadmin",
@@ -365,10 +365,11 @@ async function seed() {
   });
   console.log("✓ Sessions seeded");
 
-  console.log("\n🎉 BetterMinds Tri-Portal seed complete!");
+  console.log("\n🎉 Gemsweb Digital Tri-Portal seed complete!");
 }
 
 seed().catch((e) => {
   console.error("Seed error:", e);
   process.exit(1);
 });
+

@@ -2,6 +2,7 @@
 
 import { useAppStore, type ViewId } from "@/stores/app-store";
 import { Logo } from "./logo";
+import { useRouter } from "next/navigation";
 import {
   Home,
   Search,
@@ -13,6 +14,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { getEmergencyWhatsAppUrl } from "@/lib/emergency";
+import { clearDemoSession } from "@/lib/demo-auth";
 
 interface NavItem {
   id: ViewId;
@@ -30,7 +32,14 @@ const clientNavItems: NavItem[] = [
 ];
 
 export function ClientSidebar() {
-  const { activeView, setActiveView, setActiveRole } = useAppStore();
+  const { activeView, setActiveView, clientProfilePhoto, resetAppState } = useAppStore();
+  const router = useRouter();
+
+  const handleExit = () => {
+    clearDemoSession();
+    resetAppState();
+    router.push("/onboarding");
+  };
 
   return (
     <aside className="hidden md:flex w-64 lg:w-72 bg-white border-r border-sage/5 flex-col sticky top-0 h-screen z-50">
@@ -82,11 +91,7 @@ export function ClientSidebar() {
       {/* Switch Portal */}
       <div className="px-6 mb-2">
         <button
-          onClick={() => {
-            setActiveRole(null);
-            useAppStore.getState().setPhase("role-select");
-            useAppStore.getState().setOnboardingComplete(false);
-          }}
+          onClick={handleExit}
           className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-ink/30 hover:text-ink/50 hover:bg-sage/3 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
@@ -97,12 +102,7 @@ export function ClientSidebar() {
       {/* Sign Out */}
       <div className="px-6 mb-2">
         <button
-          onClick={() => {
-            setActiveRole(null);
-            useAppStore.getState().setPhase("role-select");
-            useAppStore.getState().setOnboardingComplete(false);
-            useAppStore.getState().setActiveView("home");
-          }}
+          onClick={handleExit}
           className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-destructive/60 hover:text-destructive hover:bg-destructive/5 transition-colors"
         >
           <LogOut className="w-4 h-4" strokeWidth={1.5} />
@@ -113,9 +113,17 @@ export function ClientSidebar() {
       {/* User Profile */}
       <div className="p-6 border-t border-sage/5">
         <div className="flex items-center gap-4 p-3 bg-cream rounded-2xl">
-          <div className="w-10 h-10 rounded-full bg-sage text-cream flex items-center justify-center font-display font-semibold">
-            JD
-          </div>
+          {clientProfilePhoto ? (
+            <img
+              src={clientProfilePhoto}
+              alt="Client profile"
+              className="w-10 h-10 rounded-full object-cover border border-sage/10"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-sage text-cream flex items-center justify-center font-display font-semibold">
+              JD
+            </div>
+          )}
           <div className="overflow-hidden">
             <p className="text-xs font-semibold truncate">John Doe</p>
             <p className="text-[9px] text-sage font-bold uppercase tracking-widest">
@@ -129,7 +137,7 @@ export function ClientSidebar() {
 }
 
 export function ClientMobileHeader() {
-  const { setActiveView } = useAppStore();
+  const { clientProfilePhoto, setActiveView } = useAppStore();
 
   return (
     <header className="md:hidden sticky top-0 z-50 bg-cream/80 backdrop-blur-md px-6 pt-6 pb-4 flex justify-between items-center border-b border-sage/5">
@@ -147,7 +155,15 @@ export function ClientMobileHeader() {
           onClick={() => setActiveView("profile")}
           className="w-9 h-9 rounded-full bg-white border border-sage/10 flex items-center justify-center overflow-hidden font-display text-xs text-sage font-bold"
         >
-          JD
+          {clientProfilePhoto ? (
+            <img
+              src={clientProfilePhoto}
+              alt="Client profile"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            "JD"
+          )}
         </button>
       </div>
     </header>

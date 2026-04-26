@@ -3,9 +3,11 @@ import {
   type CreateVideoCallRequest,
   type VideoCallProvider,
   isVideoCallProvider,
+} from "@/lib/video-call";
+import {
   createGoogleMeetEvent,
   createZoomMeeting,
-} from "@/lib/video-call";
+} from "@/lib/video-call.server";
 
 export async function POST(request: Request) {
   try {

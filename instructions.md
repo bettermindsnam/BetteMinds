@@ -1,4 +1,4 @@
-# BetterMinds — Development Instructions
+# Gemsweb Digital — Development Instructions
 
 ## Getting Started
 
@@ -44,7 +44,7 @@ my-project/
 │   │       ├── transactions/route.ts
 │   │       └── payouts/route.ts
 │   ├── components/
-│   │   ├── betterminds/
+│   │   ├── Gemsweb Digital/
 │   │   │   ├── onboarding.tsx       # Role-specific onboarding flows
 │   │   │   ├── sidebar.tsx          # Client sidebar + mobile nav
 │   │   │   ├── logo.tsx             # Brand logo component
@@ -109,7 +109,7 @@ my-project/
 ### Adding New Views
 1. Add view ID to `ViewId` type in `src/stores/app-store.ts`
 2. Add state for the view if needed
-3. Create the component in `src/components/betterminds/`
+3. Create the component in `src/components/Gemsweb Digital/`
 4. Add routing in the portal component or `page.tsx`
 5. Add nav item to the appropriate sidebar
 
@@ -142,17 +142,17 @@ npx skills add supabase/agent-skills
 ## Common Tasks
 
 ### Add a new concern to client onboarding
-1. Open `src/components/betterminds/onboarding.tsx`
+1. Open `src/components/Gemsweb Digital/onboarding.tsx`
 2. Add to the `concerns` array in `ClientOnboarding`
 3. No database change needed (concerns stored as comma-separated string)
 
 ### Add a new language
-1. Open `src/components/betterminds/onboarding.tsx`
+1. Open `src/components/Gemsweb Digital/onboarding.tsx`
 2. Add to the `languages` array in `ClientOnboarding`
 3. Include the `greeting` field for the onboarding personalization
 
 ### Add a new Namibian bank
-1. Open `src/components/betterminds/data.ts`
+1. Open `src/components/Gemsweb Digital/data.ts`
 2. Add to the `namibianBanks` array
 
 ### Add a new API endpoint
@@ -168,3 +168,4 @@ npx skills add supabase/agent-skills
 
 ## Credits
 Designed and maintained by **GemsWeb Digital**
+

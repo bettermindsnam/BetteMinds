@@ -1,22 +1,7 @@
 import type { Metadata } from "next";
-import { Fraunces, Jost } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const jost = Jost({
-  variable: "--font-jost",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
+import { AppStoreProvider } from "@/stores/app-store";
 
 export const metadata: Metadata = {
   title: "BetterMinds | Mental Health Namibia",
@@ -58,11 +43,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${fraunces.variable} ${jost.variable} antialiased bg-cream text-ink font-sans`}
-      >
-        {children}
-        <Toaster />
+      <body className="antialiased bg-cream text-ink font-sans">
+        <AppStoreProvider>
+          {children}
+          <Toaster />
+        </AppStoreProvider>
       </body>
     </html>
   );

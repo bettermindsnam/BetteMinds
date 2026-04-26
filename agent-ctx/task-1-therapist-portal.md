@@ -1,7 +1,7 @@
 # Task 1: Therapist Portal Component
 
 ## Summary
-Created `/home/z/my-project/src/components/betterminds/therapist-portal.tsx` — a comprehensive Therapist Workspace portal for the BetterMinds mental health platform.
+Created `/home/z/my-project/src/components/Gemsweb Digital/therapist-portal.tsx` — a comprehensive Therapist Workspace portal for the Gemsweb Digital mental health platform.
 
 ## What was built
 
@@ -44,7 +44,7 @@ Created `/home/z/my-project/src/components/betterminds/therapist-portal.tsx` —
 - Voice: "New patient request", "Clinical Note saved"
 - Legal: "Namibia Data Protection Act 2020"
 - Responsive: mobile tab bar + desktop sidebar layout
-- Imports: `@/components/betterminds/data`, `@/stores/app-store`, `@/lib/emergency`
+- Imports: `@/components/Gemsweb Digital/data`, `@/stores/app-store`, `@/lib/emergency`
 
 ### Page Integration
 Updated `/home/z/my-project/src/app/page.tsx` to render `TherapistPortal` directly.
@@ -52,3 +52,4 @@ Updated `/home/z/my-project/src/app/page.tsx` to render `TherapistPortal` direct
 ### Validation
 - `bun run lint` — passed with no errors
 - Dev server compiles and serves successfully (200 OK)
+

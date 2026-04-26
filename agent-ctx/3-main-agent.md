@@ -15,7 +15,7 @@
 3. **emergency-view.tsx**: Created new component with:
    - Crisis Support header with sage-underline
    - Emergency WhatsApp CTA button using `getEmergencyWhatsAppUrl()`
-   - 4 Namibian crisis resource cards (BetterMinds, Lifeline Namibia, Childline Namibia, GBV Hotline)
+   - 4 Namibian crisis resource cards (Gemsweb Digital, Lifeline Namibia, Childline Namibia, GBV Hotline)
    - 3-step crisis guide
    - Calming message
    - NDPA 2020 compliance notice
@@ -25,3 +25,4 @@
 ### Lint & Build
 - Lint: 0 errors
 - Dev server: compiling successfully
+

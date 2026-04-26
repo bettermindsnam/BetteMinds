@@ -2,6 +2,9 @@
 
 import { useAppStore, type UserRole } from "@/stores/app-store";
 import { Logo } from "./logo";
+import { TerraUnderline } from "./typography";
+import { useRouter } from "next/navigation";
+import { getRolePath, setDemoSession } from "@/lib/demo-auth";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronRight,
@@ -20,6 +23,7 @@ import {
   CreditCard,
   Landmark,
   Activity,
+  Camera,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,10 +52,6 @@ function StepCounter({ current, total, theme = "sage" }: { current: number; tota
   );
 }
 
-// ─── Terra Underline ───
-function TerraUnderline({ children }: { children: React.ReactNode }) {
-  return <span className="terra-underline italic font-normal">{children}</span>;
-}
 
 // ─── Back Button ───
 function BackButton({ onClick }: { onClick: () => void }) {
@@ -69,6 +69,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
 // ─── Role Selection (Step 1) ───
 function RoleSelection() {
   const { setActiveRole, setPhase, setOnboardingStep } = useAppStore();
+  const router = useRouter();
 
   const handleSelect = (role: UserRole) => {
     setActiveRole(role);
@@ -143,20 +144,24 @@ function RoleSelection() {
 }
 
 // ═══════════════════════════════════════════════
-// CLIENT ONBOARDING (4 Steps + Role Select = 5 total)
+// CLIENT ONBOARDING (5 Steps + Role Select = 6 total)
 // Step 1: Role Select (shared)
 // Step 2: "How can we help?" — Concern selection
 // Step 3: Language preference
-// Step 4: EFT Payment Instruction
-// Step 5: Safety / NDPA 2020 → Ready
+// Step 4: Optional profile picture
+// Step 5: EFT Payment Instruction
+// Step 6: Safety / NDPA 2020 → Ready
 // ═══════════════════════════════════════════════
 function ClientOnboarding() {
   const {
     onboardingStep, setOnboardingStep, setPhase, setOnboardingComplete,
     clientConcerns, setClientConcerns, clientLanguages, setClientLanguages,
+    clientProfilePhoto, setClientProfilePhoto,
   } = useAppStore();
+  const router = useRouter();
   const [selectedConcerns, setSelectedConcerns] = useState<string[]>(clientConcerns);
   const [selectedLangs, setSelectedLangs] = useState<string[]>(clientLanguages);
+  const [clientPhotoPreview, setClientPhotoPreview] = useState<string | null>(clientProfilePhoto);
 
   const toggleConcern = (id: string) => {
     setSelectedConcerns((prev) =>
@@ -206,6 +211,20 @@ function ClientOnboarding() {
     if (onboardingStep > 2) {
       setOnboardingStep(onboardingStep - 1);
     }
+  };
+
+  const handleClientPhotoUpload = (file: File | null) => {
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : null;
+      setClientPhotoPreview(result);
+      setClientProfilePhoto(result);
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -301,10 +320,79 @@ function ClientOnboarding() {
           </motion.div>
         )}
 
-        {/* Step 4: EFT Payment Instruction */}
+        {/* Step 4: Optional Profile Picture */}
         {onboardingStep === 4 && (
           <motion.div
             key="client-4"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -40 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-col items-center max-w-md w-full text-center"
+          >
+            <div className="w-16 h-16 bg-sage/10 rounded-full flex items-center justify-center mb-8">
+              <Camera className="w-8 h-8 text-sage" strokeWidth={1.5} />
+            </div>
+            <h2 className="font-display text-4xl font-semibold mb-6">
+              Add a profile <TerraUnderline>picture?</TerraUnderline>
+            </h2>
+            <p className="text-ink/60 font-light leading-relaxed mb-8">
+              This is optional. You can upload one now or do it later from your workspace.
+            </p>
+
+            <label className="w-full bg-white rounded-2xl border border-dashed border-sage/20 p-8 flex flex-col items-center gap-4 cursor-pointer hover:border-sage/35 transition-colors">
+              {clientPhotoPreview ? (
+                <img
+                  src={clientPhotoPreview}
+                  alt="Client profile preview"
+                  className="w-28 h-28 rounded-full object-cover border border-sage/10"
+                />
+              ) : (
+                <div className="w-28 h-28 rounded-full bg-sage/8 flex items-center justify-center">
+                  <Camera className="w-8 h-8 text-sage" strokeWidth={1.5} />
+                </div>
+              )}
+              <div>
+                <p className="text-sm font-semibold text-sage">
+                  {clientPhotoPreview ? "Change photo" : "Upload photo"}
+                </p>
+                <p className="text-[10px] text-ink/40 font-light mt-1">
+                  JPG or PNG. Kept private inside BetterMinds.
+                </p>
+              </div>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/jpg"
+                className="hidden"
+                onChange={(event) =>
+                  handleClientPhotoUpload(event.target.files?.[0] ?? null)
+                }
+              />
+            </label>
+
+            <div className="w-full flex flex-col gap-3 mt-8">
+              <Button
+                onClick={() => setOnboardingStep(5)}
+                className="w-full bg-sage hover:bg-sage-dark text-cream py-4 rounded-full font-medium"
+              >
+                Continue
+              </Button>
+              {!clientPhotoPreview && (
+                <button
+                  onClick={() => setOnboardingStep(5)}
+                  className="text-[10px] uppercase tracking-widest font-bold text-ink/35 hover:text-sage transition-colors"
+                >
+                  Skip for now
+                </button>
+              )}
+            </div>
+          </motion.div>
+        )}
+
+        {/* Step 5: EFT Payment Instruction */}
+        {onboardingStep === 5 && (
+          <motion.div
+            key="client-5"
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -40 }}
@@ -327,7 +415,7 @@ function ClientOnboarding() {
                 <div className="w-8 h-8 bg-sage/10 rounded-full flex items-center justify-center shrink-0 text-xs font-bold text-sage">1</div>
                 <div>
                   <p className="text-sm font-semibold">Book a session</p>
-                  <p className="text-xs text-ink/40 font-light mt-0.5">You&apos;ll receive a unique Reference Number (e.g. BM-10293).</p>
+                  <p className="text-xs text-ink/40 font-light mt-0.5">You&apos;ll receive a unique Reference Number (e.g. gd-10293).</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -356,7 +444,7 @@ function ClientOnboarding() {
             </div>
 
             <Button
-              onClick={() => setOnboardingStep(5)}
+              onClick={() => setOnboardingStep(6)}
               className="w-full bg-sage hover:bg-sage-dark text-cream py-4 rounded-full font-medium"
             >
               I understand
@@ -364,10 +452,10 @@ function ClientOnboarding() {
           </motion.div>
         )}
 
-        {/* Step 5: Safety / NDPA 2020 → Ready */}
-        {onboardingStep === 5 && (
+        {/* Step 6: Safety / NDPA 2020 → Ready */}
+        {onboardingStep === 6 && (
           <motion.div
-            key="client-5"
+            key="client-6"
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -40 }}
@@ -421,8 +509,10 @@ function ClientOnboarding() {
             </p>
             <Button
               onClick={() => {
+                setDemoSession("client");
                 setOnboardingComplete(true);
                 setPhase("portal");
+                router.push(getRolePath("client"));
               }}
               className="w-full bg-sage hover:bg-sage-dark text-cream py-4 rounded-full font-medium shadow-lg shadow-sage/10"
             >
@@ -460,6 +550,7 @@ function TherapistOnboarding() {
     therapistBranchCode, setTherapistBranchCode,
     therapistAccountHolder, setTherapistAccountHolder,
   } = useAppStore();
+  const router = useRouter();
   const [hpcnaInput, setHpcnaInput] = useState(therapistHpcna);
   const [rateInput, setRateInput] = useState(therapistRate);
   const [specialtyInput, setSpecialtyInput] = useState(therapistSpecialty);
@@ -1001,8 +1092,10 @@ function TherapistOnboarding() {
 
             <Button
               onClick={() => {
+                setDemoSession("therapist");
                 setOnboardingComplete(true);
                 setPhase("portal");
+                router.push(getRolePath("therapist"));
               }}
               className="w-full bg-terra hover:bg-terra-dark text-cream py-4 rounded-full font-medium"
             >
@@ -1025,6 +1118,7 @@ function TherapistOnboarding() {
 // ═══════════════════════════════════════════════
 function AdminOnboarding() {
   const { onboardingStep, setOnboardingStep, setPhase, setOnboardingComplete } = useAppStore();
+  const router = useRouter();
   const [authKey, setAuthKey] = useState("");
   const [ndpaConsent, setNdpaConsent] = useState(false);
 
@@ -1263,8 +1357,10 @@ function AdminOnboarding() {
 
             <Button
               onClick={() => {
+                setDemoSession("superadmin");
                 setOnboardingComplete(true);
                 setPhase("portal");
+                router.push(getRolePath("superadmin"));
               }}
               className="w-full bg-ink hover:bg-ink/80 text-cream py-4 rounded-full font-medium shadow-lg shadow-ink/10"
             >
@@ -1281,7 +1377,7 @@ function AdminOnboarding() {
 export function OnboardingFlow() {
   const { activeRole, onboardingStep, setOnboardingStep, phase, setPhase } = useAppStore();
 
-  const totalSteps = activeRole === "superadmin" ? 5 : activeRole === "therapist" ? 8 : 5;
+  const totalSteps = activeRole === "superadmin" ? 5 : activeRole === "therapist" ? 8 : 6;
 
   const handleBack = () => {
     if (onboardingStep > 2) {
@@ -1308,8 +1404,9 @@ export function OnboardingFlow() {
                 <span className="text-[9px] text-ink/20 font-light hidden md:block ml-4">
                   {activeRole === "client" && onboardingStep === 2 && "Select your concerns"}
                   {activeRole === "client" && onboardingStep === 3 && "Choose languages"}
-                  {activeRole === "client" && onboardingStep === 4 && "Payment information"}
-                  {activeRole === "client" && onboardingStep === 5 && "Privacy & safety"}
+                  {activeRole === "client" && onboardingStep === 4 && "Optional profile picture"}
+                  {activeRole === "client" && onboardingStep === 5 && "Payment information"}
+                  {activeRole === "client" && onboardingStep === 6 && "Privacy & safety"}
                   {activeRole === "therapist" && onboardingStep === 2 && "HPCNA credentials"}
                   {activeRole === "therapist" && onboardingStep === 3 && "Certificate upload"}
                   {activeRole === "therapist" && onboardingStep === 4 && "Portrait photo"}
@@ -1353,3 +1450,5 @@ export function OnboardingFlow() {
     </div>
   );
 }
+
+

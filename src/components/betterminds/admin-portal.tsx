@@ -4,7 +4,9 @@ import { useState, useCallback } from "react";
 import { useAppStore, type ViewId } from "@/stores/app-store";
 import { verificationQueue, therapists, transactions, type VerificationItem, type Transaction } from "@/components/betterminds/data";
 import { Logo } from "@/components/betterminds/logo";
+import { clearDemoSession } from "@/lib/demo-auth";
 import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
   Users,
@@ -65,7 +67,7 @@ function AdminNotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
   const notifications = [
     { id: 1, title: "Therapist Verification Pending", message: "Dr. K. Hengari submitted HPCNA certificate for review", time: "2h ago", read: false },
-    { id: 2, title: "EFT Payment Flagged", message: "Transaction BM-10293 flagged for review — amount mismatch", time: "4h ago", read: false },
+    { id: 2, title: "EFT Payment Flagged", message: "Transaction gd-10293 flagged for review — amount mismatch", time: "4h ago", read: false },
     { id: 3, title: "Weekly Settlement Complete", message: "5 payouts settled — N$ 3,274 total", time: "1d ago", read: true },
   ];
   const unreadCount = notifications.filter(n => !n.read).length;
@@ -1595,7 +1597,14 @@ function SettingsView() {
 
 // ─── Main Admin Portal ───────────────────────────────────────────────────────
 function AdminSidebar() {
-  const { adminView, setAdminView, setActiveRole } = useAppStore();
+  const { adminView, setAdminView, resetAppState } = useAppStore();
+  const router = useRouter();
+
+  const handleExit = () => {
+    clearDemoSession();
+    resetAppState();
+    router.push("/onboarding");
+  };
 
   return (
     <aside className="hidden md:flex w-64 lg:w-72 bg-ink flex-col sticky top-0 h-screen z-50">
@@ -1654,11 +1663,7 @@ function AdminSidebar() {
       {/* Switch Portal */}
       <div className="px-6 mb-2">
         <button
-          onClick={() => {
-            setActiveRole(null);
-            useAppStore.getState().setPhase("role-select");
-            useAppStore.getState().setOnboardingComplete(false);
-          }}
+          onClick={handleExit}
           className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-cream/30 hover:text-cream/60 hover:bg-cream/5 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
@@ -1669,12 +1674,7 @@ function AdminSidebar() {
       {/* Sign Out */}
       <div className="px-6 mb-2">
         <button
-          onClick={() => {
-            setActiveRole(null);
-            useAppStore.getState().setPhase("role-select");
-            useAppStore.getState().setOnboardingComplete(false);
-            useAppStore.getState().setAdminView("queue");
-          }}
+          onClick={handleExit}
           className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-cream/30 hover:text-red-400 hover:bg-red-400/5 transition-colors"
         >
           <LogOut className="w-4 h-4" strokeWidth={1.5} />
@@ -1701,8 +1701,16 @@ function AdminSidebar() {
 }
 
 function AdminMobileHeader() {
-  const { adminView, setAdminView, setSidebarOpen, sidebarOpen, setActiveRole } = useAppStore();
+  const { adminView, setAdminView, setSidebarOpen, sidebarOpen, resetAppState } = useAppStore();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleExit = () => {
+    clearDemoSession();
+    resetAppState();
+    setMenuOpen(false);
+    router.push("/onboarding");
+  };
 
   return (
     <header className="md:hidden sticky top-0 z-50 bg-ink px-6 pt-6 pb-4 flex justify-between items-center">
@@ -1749,25 +1757,14 @@ function AdminMobileHeader() {
                 </div>
                 <div className="py-2">
                   <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setActiveRole(null);
-                      useAppStore.getState().setPhase("role-select");
-                      useAppStore.getState().setOnboardingComplete(false);
-                    }}
+                    onClick={handleExit}
                     className="w-full px-4 py-2.5 text-left text-sm text-cream/60 font-light hover:bg-ink/5 transition-colors flex items-center gap-3"
                   >
                     <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
                     Switch Portal
                   </button>
                   <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setActiveRole(null);
-                      useAppStore.getState().setPhase("role-select");
-                      useAppStore.getState().setOnboardingComplete(false);
-                      useAppStore.getState().setAdminView("queue");
-                    }}
+                    onClick={handleExit}
                     className="w-full px-4 py-2.5 text-left text-sm text-destructive/60 font-light hover:bg-destructive/5 transition-colors flex items-center gap-3"
                   >
                     <LogOut className="w-4 h-4" strokeWidth={1.5} />
@@ -1887,6 +1884,8 @@ function AdminViewRenderer() {
 
 // ─── Exported Component ──────────────────────────────────────────────────────
 export default function AdminPortal() {
+  const { setAdminView } = useAppStore();
+
   return (
     <div data-theme="superadmin" className="flex min-h-screen flex-col md:flex-row">
       {/* Sidebar (Desktop Only) */}
@@ -1916,7 +1915,7 @@ export default function AdminPortal() {
             <AdminNotificationBell />
             <div className="w-px h-4 bg-ink/10" />
             <button
-              onClick={() => useAppStore.getState().setAdminView("system")}
+              onClick={() => setAdminView("system")}
               className="text-[10px] uppercase tracking-widest font-bold text-ink/30 hover:text-ink/60 transition-colors flex items-center gap-1.5"
             >
               <Activity className="w-3 h-3" strokeWidth={1.5} />
@@ -1946,3 +1945,5 @@ export default function AdminPortal() {
     </div>
   );
 }
+
+

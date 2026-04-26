@@ -1,157 +1,258 @@
-import { create } from "zustand";
+"use client";
 
-export type ViewId = "home" | "explore" | "sessions" | "profile" | "support" | "patients" | "schedule" | "notes" | "queue" | "therapists" | "financials" | "system" | "settings" | "earnings";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  type ReactNode,
+} from "react";
+
+export type ViewId =
+  | "home"
+  | "explore"
+  | "sessions"
+  | "profile"
+  | "support"
+  | "patients"
+  | "schedule"
+  | "notes"
+  | "queue"
+  | "therapists"
+  | "financials"
+  | "system"
+  | "settings"
+  | "earnings";
 
 export type UserRole = "client" | "therapist" | "superadmin" | null;
-
 export type OnboardingPhase = "role-select" | "onboarding" | "portal";
 
-interface AppState {
-  // Phase: role-select → onboarding → portal
+interface AppStateValues {
   phase: OnboardingPhase;
-  setPhase: (phase: OnboardingPhase) => void;
-
-  // Role
   activeRole: UserRole;
-  setActiveRole: (role: UserRole) => void;
-
-  // Onboarding step tracking
   onboardingStep: number;
-  setOnboardingStep: (step: number) => void;
   onboardingComplete: boolean;
-  setOnboardingComplete: (complete: boolean) => void;
-
-  // Client onboarding data
   clientConcerns: string[];
-  setClientConcerns: (concerns: string[]) => void;
   clientLanguages: string[];
-  setClientLanguages: (langs: string[]) => void;
-
-  // Therapist onboarding data
+  clientProfilePhoto: string | null;
   therapistHpcna: string;
-  setTherapistHpcna: (num: string) => void;
   therapistPortrait: string | null;
-  setTherapistPortrait: (portrait: string | null) => void;
   therapistRate: string;
-  setTherapistRate: (rate: string) => void;
   therapistSpecialty: string;
-  setTherapistSpecialty: (spec: string) => void;
   therapistTitle: string;
-  setTherapistTitle: (title: string) => void;
   therapistCertificate: string | null;
-  setTherapistCertificate: (cert: string | null) => void;
   therapistCertificateName: string;
-  setTherapistCertificateName: (name: string) => void;
   therapistLanguages: string[];
-  setTherapistLanguages: (langs: string[]) => void;
-
-  // E-Office: Payout banking details
   therapistBankName: string;
-  setTherapistBankName: (bank: string) => void;
   therapistAccountNumber: string;
-  setTherapistAccountNumber: (acc: string) => void;
   therapistBranchCode: string;
-  setTherapistBranchCode: (code: string) => void;
   therapistAccountHolder: string;
-  setTherapistAccountHolder: (name: string) => void;
-
-  // Client views
   activeView: ViewId;
-  setActiveView: (view: ViewId) => void;
-
-  // Therapist views
   therapistView: ViewId;
-  setTherapistView: (view: ViewId) => void;
-
-  // Admin views
   adminView: ViewId;
-  setAdminView: (view: ViewId) => void;
-
-  // UI state
   sidebarOpen: boolean;
-  setSidebarOpen: (open: boolean) => void;
-
-  // Client data
   dailyNote: string;
-  setDailyNote: (note: string) => void;
   anonymousMode: boolean;
-  setAnonymousMode: (mode: boolean) => void;
   dataSharing: boolean;
-  setDataSharing: (sharing: boolean) => void;
-
-  // Therapist data
   clinicalNote: string;
-  setClinicalNote: (note: string) => void;
-
-  // Admin data
   selectedQueueItem: string | null;
-  setSelectedQueueItem: (id: string | null) => void;
 }
 
-export const useAppStore = create<AppState>((set) => ({
+interface AppState extends AppStateValues {
+  setPhase: (phase: OnboardingPhase) => void;
+  setActiveRole: (role: UserRole) => void;
+  setOnboardingStep: (step: number) => void;
+  setOnboardingComplete: (complete: boolean) => void;
+  setClientConcerns: (concerns: string[]) => void;
+  setClientLanguages: (langs: string[]) => void;
+  setClientProfilePhoto: (photo: string | null) => void;
+  setTherapistHpcna: (num: string) => void;
+  setTherapistPortrait: (portrait: string | null) => void;
+  setTherapistRate: (rate: string) => void;
+  setTherapistSpecialty: (spec: string) => void;
+  setTherapistTitle: (title: string) => void;
+  setTherapistCertificate: (cert: string | null) => void;
+  setTherapistCertificateName: (name: string) => void;
+  setTherapistLanguages: (langs: string[]) => void;
+  setTherapistBankName: (bank: string) => void;
+  setTherapistAccountNumber: (acc: string) => void;
+  setTherapistBranchCode: (code: string) => void;
+  setTherapistAccountHolder: (name: string) => void;
+  setActiveView: (view: ViewId) => void;
+  setTherapistView: (view: ViewId) => void;
+  setAdminView: (view: ViewId) => void;
+  setSidebarOpen: (open: boolean) => void;
+  setDailyNote: (note: string) => void;
+  setAnonymousMode: (mode: boolean) => void;
+  setDataSharing: (sharing: boolean) => void;
+  setClinicalNote: (note: string) => void;
+  setSelectedQueueItem: (id: string | null) => void;
+  resetAppState: () => void;
+}
+
+const STORAGE_KEY = "betterminds-demo-app-state";
+
+const defaultState: AppStateValues = {
   phase: "role-select",
-  setPhase: (phase) => set({ phase }),
-
   activeRole: null,
-  setActiveRole: (role) => set({ activeRole: role }),
-
   onboardingStep: 1,
-  setOnboardingStep: (step) => set({ onboardingStep: step }),
   onboardingComplete: false,
-  setOnboardingComplete: (complete) => set({ onboardingComplete: complete }),
-
   clientConcerns: [],
-  setClientConcerns: (concerns) => set({ clientConcerns: concerns }),
   clientLanguages: [],
-  setClientLanguages: (langs) => set({ clientLanguages: langs }),
-
+  clientProfilePhoto: null,
   therapistHpcna: "",
-  setTherapistHpcna: (num) => set({ therapistHpcna: num }),
   therapistPortrait: null,
-  setTherapistPortrait: (portrait) => set({ therapistPortrait: portrait }),
   therapistRate: "",
-  setTherapistRate: (rate) => set({ therapistRate: rate }),
   therapistSpecialty: "",
-  setTherapistSpecialty: (spec) => set({ therapistSpecialty: spec }),
   therapistTitle: "",
-  setTherapistTitle: (title) => set({ therapistTitle: title }),
   therapistCertificate: null,
-  setTherapistCertificate: (cert) => set({ therapistCertificate: cert }),
   therapistCertificateName: "",
-  setTherapistCertificateName: (name) => set({ therapistCertificateName: name }),
   therapistLanguages: [],
-  setTherapistLanguages: (langs) => set({ therapistLanguages: langs }),
   therapistBankName: "",
-  setTherapistBankName: (bank) => set({ therapistBankName: bank }),
   therapistAccountNumber: "",
-  setTherapistAccountNumber: (acc) => set({ therapistAccountNumber: acc }),
   therapistBranchCode: "",
-  setTherapistBranchCode: (code) => set({ therapistBranchCode: code }),
   therapistAccountHolder: "",
-  setTherapistAccountHolder: (name) => set({ therapistAccountHolder: name }),
-
   activeView: "home",
-  setActiveView: (view) => set({ activeView: view }),
-
   therapistView: "patients",
-  setTherapistView: (view) => set({ therapistView: view }),
-
   adminView: "queue",
-  setAdminView: (view) => set({ adminView: view }),
-
   sidebarOpen: false,
-  setSidebarOpen: (open) => set({ sidebarOpen: open }),
-
   dailyNote: "",
-  setDailyNote: (note) => set({ dailyNote: note }),
   anonymousMode: true,
-  setAnonymousMode: (mode) => set({ anonymousMode: mode }),
   dataSharing: true,
-  setDataSharing: (sharing) => set({ dataSharing: sharing }),
-
   clinicalNote: "",
-  setClinicalNote: (note) => set({ clinicalNote: note }),
-
   selectedQueueItem: null,
-  setSelectedQueueItem: (id) => set({ selectedQueueItem: id }),
-}));
+};
+
+type Action =
+  | { type: "patch"; patch: Partial<AppStateValues> }
+  | { type: "hydrate"; state: Partial<AppStateValues> }
+  | { type: "reset" };
+
+function reducer(state: AppStateValues, action: Action): AppStateValues {
+  switch (action.type) {
+    case "patch":
+      return { ...state, ...action.patch };
+    case "hydrate":
+      return { ...defaultState, ...action.state };
+    case "reset":
+      return defaultState;
+    default:
+      return state;
+  }
+}
+
+const AppStoreContext = createContext<AppState | null>(null);
+
+export function AppStoreProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, defaultState);
+  const hasHydrated = useRef(false);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+
+      if (stored) {
+        const parsed = JSON.parse(stored) as Partial<AppStateValues>;
+        dispatch({ type: "hydrate", state: parsed });
+      }
+    } catch (error) {
+      console.error("Failed to restore BetterMinds app state", error);
+    } finally {
+      hasHydrated.current = true;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hasHydrated.current) {
+      return;
+    }
+
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      console.error("Failed to persist BetterMinds app state", error);
+    }
+  }, [state]);
+
+  const value = useMemo<AppState>(
+    () => ({
+      ...state,
+      setPhase: (phase) => dispatch({ type: "patch", patch: { phase } }),
+      setActiveRole: (activeRole) =>
+        dispatch({ type: "patch", patch: { activeRole } }),
+      setOnboardingStep: (onboardingStep) =>
+        dispatch({ type: "patch", patch: { onboardingStep } }),
+      setOnboardingComplete: (onboardingComplete) =>
+        dispatch({ type: "patch", patch: { onboardingComplete } }),
+      setClientConcerns: (clientConcerns) =>
+        dispatch({ type: "patch", patch: { clientConcerns } }),
+      setClientLanguages: (clientLanguages) =>
+        dispatch({ type: "patch", patch: { clientLanguages } }),
+      setClientProfilePhoto: (clientProfilePhoto) =>
+        dispatch({ type: "patch", patch: { clientProfilePhoto } }),
+      setTherapistHpcna: (therapistHpcna) =>
+        dispatch({ type: "patch", patch: { therapistHpcna } }),
+      setTherapistPortrait: (therapistPortrait) =>
+        dispatch({ type: "patch", patch: { therapistPortrait } }),
+      setTherapistRate: (therapistRate) =>
+        dispatch({ type: "patch", patch: { therapistRate } }),
+      setTherapistSpecialty: (therapistSpecialty) =>
+        dispatch({ type: "patch", patch: { therapistSpecialty } }),
+      setTherapistTitle: (therapistTitle) =>
+        dispatch({ type: "patch", patch: { therapistTitle } }),
+      setTherapistCertificate: (therapistCertificate) =>
+        dispatch({ type: "patch", patch: { therapistCertificate } }),
+      setTherapistCertificateName: (therapistCertificateName) =>
+        dispatch({ type: "patch", patch: { therapistCertificateName } }),
+      setTherapistLanguages: (therapistLanguages) =>
+        dispatch({ type: "patch", patch: { therapistLanguages } }),
+      setTherapistBankName: (therapistBankName) =>
+        dispatch({ type: "patch", patch: { therapistBankName } }),
+      setTherapistAccountNumber: (therapistAccountNumber) =>
+        dispatch({ type: "patch", patch: { therapistAccountNumber } }),
+      setTherapistBranchCode: (therapistBranchCode) =>
+        dispatch({ type: "patch", patch: { therapistBranchCode } }),
+      setTherapistAccountHolder: (therapistAccountHolder) =>
+        dispatch({ type: "patch", patch: { therapistAccountHolder } }),
+      setActiveView: (activeView) =>
+        dispatch({ type: "patch", patch: { activeView } }),
+      setTherapistView: (therapistView) =>
+        dispatch({ type: "patch", patch: { therapistView } }),
+      setAdminView: (adminView) =>
+        dispatch({ type: "patch", patch: { adminView } }),
+      setSidebarOpen: (sidebarOpen) =>
+        dispatch({ type: "patch", patch: { sidebarOpen } }),
+      setDailyNote: (dailyNote) =>
+        dispatch({ type: "patch", patch: { dailyNote } }),
+      setAnonymousMode: (anonymousMode) =>
+        dispatch({ type: "patch", patch: { anonymousMode } }),
+      setDataSharing: (dataSharing) =>
+        dispatch({ type: "patch", patch: { dataSharing } }),
+      setClinicalNote: (clinicalNote) =>
+        dispatch({ type: "patch", patch: { clinicalNote } }),
+      setSelectedQueueItem: (selectedQueueItem) =>
+        dispatch({ type: "patch", patch: { selectedQueueItem } }),
+      resetAppState: () => {
+        window.localStorage.removeItem(STORAGE_KEY);
+        dispatch({ type: "reset" });
+      },
+    }),
+    [state]
+  );
+
+  return (
+    <AppStoreContext.Provider value={value}>{children}</AppStoreContext.Provider>
+  );
+}
+
+export function useAppStore() {
+  const context = useContext(AppStoreContext);
+
+  if (!context) {
+    throw new Error("useAppStore must be used within AppStoreProvider");
+  }
+
+  return context;
+}

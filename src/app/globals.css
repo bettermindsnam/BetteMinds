@@ -6,21 +6,15 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-jost);
-  --font-display: var(--font-fraunces);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Jost", "Avenir Next", "Segoe UI", sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-mono: "Geist Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   
   /* BetterMinds Custom Colors */
   --color-sage: #466838;
-  --color-sage-light: #5a7d4a;
-  --color-sage-dark: #365228;
   --color-cream: #faf5e9;
-  --color-cream-dark: #f0e8d4;
   --color-terra: #a05f3c;
-  --color-terra-light: #b87450;
-  --color-terra-dark: #8a4f30;
   --color-ink: #1a1a17;
-  --color-ink-light: #2d2d28;
   
   /* shadcn/ui CSS variable colors */
   --color-sidebar-ring: var(--sidebar-ring);

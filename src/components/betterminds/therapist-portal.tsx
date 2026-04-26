@@ -3,7 +3,9 @@
 import { useAppStore, type ViewId } from "@/stores/app-store";
 import { patients, sessions, transactions, type Patient } from "@/components/betterminds/data";
 import { getEmergencyWhatsAppUrl } from "@/lib/emergency";
+import { clearDemoSession } from "@/lib/demo-auth";
 import { Logo } from "@/components/betterminds/logo";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Users,
@@ -129,7 +131,14 @@ const modeIcons: Record<string, React.ElementType> = {
 
 // ─── Therapist Sidebar ───────────────────────────────────────
 function TherapistSidebar() {
-  const { therapistView, setTherapistView, setActiveRole } = useAppStore();
+  const { therapistView, setTherapistView, resetAppState } = useAppStore();
+  const router = useRouter();
+
+  const handleExit = () => {
+    clearDemoSession();
+    resetAppState();
+    router.push("/onboarding");
+  };
 
   return (
     <aside className="hidden md:flex w-64 lg:w-72 bg-white border-r border-terra/5 flex-col sticky top-0 h-screen z-50">
@@ -185,11 +194,7 @@ function TherapistSidebar() {
       {/* Switch Portal */}
       <div className="px-6 mb-2">
         <button
-          onClick={() => {
-            setActiveRole(null);
-            useAppStore.getState().setPhase("role-select");
-            useAppStore.getState().setOnboardingComplete(false);
-          }}
+          onClick={handleExit}
           className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-ink/30 hover:text-terra hover:bg-terra/5 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
@@ -200,12 +205,7 @@ function TherapistSidebar() {
       {/* Sign Out */}
       <div className="px-6 mb-2">
         <button
-          onClick={() => {
-            setActiveRole(null);
-            useAppStore.getState().setPhase("role-select");
-            useAppStore.getState().setOnboardingComplete(false);
-            useAppStore.getState().setTherapistView("patients");
-          }}
+          onClick={handleExit}
           className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-destructive/60 hover:text-destructive hover:bg-terra/5 transition-colors"
         >
           <LogOut className="w-4 h-4" strokeWidth={1.5} />
@@ -233,8 +233,16 @@ function TherapistSidebar() {
 
 // ─── Therapist Mobile Header ─────────────────────────────────
 function TherapistMobileHeader() {
-  const { setTherapistView, setActiveRole } = useAppStore();
+  const { resetAppState } = useAppStore();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleExit = () => {
+    clearDemoSession();
+    resetAppState();
+    setMenuOpen(false);
+    router.push("/onboarding");
+  };
 
   return (
     <header className="md:hidden sticky top-0 z-50 bg-cream/80 backdrop-blur-md px-6 pt-6 pb-4 flex justify-between items-center border-b border-terra/5">
@@ -260,25 +268,14 @@ function TherapistMobileHeader() {
               </div>
               <div className="py-2">
                 <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setActiveRole(null);
-                    useAppStore.getState().setPhase("role-select");
-                    useAppStore.getState().setOnboardingComplete(false);
-                  }}
+                  onClick={handleExit}
                   className="w-full px-4 py-2.5 text-left text-sm text-ink/60 font-light hover:bg-terra/5 transition-colors flex items-center gap-3"
                 >
                   <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
                   Switch Portal
                 </button>
                 <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setActiveRole(null);
-                    useAppStore.getState().setPhase("role-select");
-                    useAppStore.getState().setOnboardingComplete(false);
-                    useAppStore.getState().setTherapistView("patients");
-                  }}
+                  onClick={handleExit}
                   className="w-full px-4 py-2.5 text-left text-sm text-destructive/60 font-light hover:bg-destructive/5 transition-colors flex items-center gap-3"
                 >
                   <LogOut className="w-4 h-4" strokeWidth={1.5} />
@@ -1474,7 +1471,7 @@ function TherapistPortal() {
         {/* Desktop Footer */}
         <footer className="hidden md:flex items-center justify-between px-12 py-8 border-t border-terra/5 mt-auto">
           <p className="text-[10px] uppercase tracking-widest font-bold text-ink/20">
-            &copy; 2026 BetterMinds Namibia &middot; GemsWeb Digital
+            &copy; 2026 BetterMinds Namibia &middot; Designed by GemsWeb Digital
           </p>
           <div className="flex items-center gap-6">
             <p className="text-[9px] text-ink/20 font-light">
@@ -1499,3 +1496,4 @@ function TherapistPortal() {
 }
 
 export default TherapistPortal;
+

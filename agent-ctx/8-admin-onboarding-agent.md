@@ -6,7 +6,7 @@
 Enhanced the AdminOnboarding component from 3 steps to 5 steps after role selection, adding System Overview and NDPA 2020 Compliance steps.
 
 ## Changes Made
-- File modified: `/home/z/my-project/src/components/betterminds/onboarding.tsx`
+- File modified: `/home/z/my-project/src/components/Gemsweb Digital/onboarding.tsx`
   - Added `Activity` icon import from lucide-react
   - Added `ndpaConsent` local state and `handleBack` function to AdminOnboarding
   - Added Step 3: System Overview (4 responsibility cards: HPCNA Verification, EFT Reconciliation, Therapist Payouts, System Health)
@@ -17,3 +17,4 @@ Enhanced the AdminOnboarding component from 3 steps to 5 steps after role select
 
 ## Lint Status
 - Clean (0 errors)
+
