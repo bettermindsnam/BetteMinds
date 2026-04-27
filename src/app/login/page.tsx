@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Mail, ShieldCheck, Stethoscope, UserRound, Github, Globe } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ const roleOptions = [
 ];
 
 export default function LoginPage() {
+  const router = useRouter();
   const [selectedRole, setSelectedRole] = useState("client");
   const [isLoading, setIsLoading] = useState<string | null>(null);
   const [email, setEmail] = useState("");
@@ -55,6 +57,28 @@ export default function LoginPage() {
   const handleEmailAuth = async () => {
     setIsLoading("email");
     try {
+      if (authMode === "signin") {
+        const devBypassResponse = await fetch("/api/dev-auth/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email,
+            password,
+            role: selectedRole,
+          }),
+        });
+
+        if (devBypassResponse.ok) {
+          const data = (await devBypassResponse.json()) as { redirectTo: string };
+          toast.success("Local access granted");
+          router.push(data.redirectTo);
+          router.refresh();
+          return;
+        }
+      }
+
       if (authMode === "signup") {
         const { error } = await authClient.signUp.email({
           email,
@@ -214,4 +238,3 @@ export default function LoginPage() {
     </div>
   );
 }
-

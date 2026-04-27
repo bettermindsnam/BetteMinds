@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { DEV_BYPASS_COOKIE } from "@/lib/dev-bypass";
 
 export type DemoRole = "client" | "therapist" | "superadmin";
 
@@ -30,6 +31,7 @@ export function clearDemoSession() {
 
   document.cookie = `${DEMO_ROLE_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
   document.cookie = `${DEMO_PROVIDER_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+  document.cookie = `${DEV_BYPASS_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
 }
 
 export function getDemoRoleFromRequest(request: NextRequest): DemoRole | null {
