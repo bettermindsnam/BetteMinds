@@ -46,6 +46,8 @@ local-*
 *.log
 dev.log
 dev.out.log
+devserver.err
+devserver.out
 test
 prompt
 

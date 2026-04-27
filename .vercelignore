@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.vercel
+.backup
+gh_cli
+gh.zip
+upload
+devserver.err
+devserver.out
+skills
+*.log
