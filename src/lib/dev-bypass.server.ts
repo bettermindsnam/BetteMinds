@@ -65,8 +65,16 @@ export async function resolveDevBypassUser(role: DevBypassRole) {
     }
   }
 
-  return db.user.findFirst({
+  const roleUser = await db.user.findFirst({
     where: { role },
+    orderBy: { createdAt: "asc" },
+  });
+
+  if (roleUser) {
+    return roleUser;
+  }
+
+  return db.user.findFirst({
     orderBy: { createdAt: "asc" },
   });
 }
