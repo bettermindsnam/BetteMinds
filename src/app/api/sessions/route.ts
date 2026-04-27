@@ -16,7 +16,7 @@ export async function GET() {
 
     const sessions = await db.therapySession.findMany({
       where: {
-        userId: session.user.id
+        clientId: session.user.id
       },
       include: {
         therapist: true,
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     // 2. Save Session to Database
     const therapySession = await db.therapySession.create({
       data: {
-        userId: session.user.id,
+        clientId: session.user.id,
         therapistId,
         dateTime: new Date(dateTime),
         mode,

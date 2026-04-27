@@ -14,6 +14,7 @@ async function seed() {
       location: "Windhoek, Namibia",
       role: "client",
       plan: "premium",
+      preferredLanguages: "en",
     },
   });
 
@@ -27,6 +28,7 @@ async function seed() {
       location: "Windhoek, Namibia",
       role: "therapist",
       plan: "professional",
+      preferredLanguages: "en,os",
     },
   });
 
@@ -51,7 +53,6 @@ async function seed() {
     create: {
       userId: clientUser.id,
       bio: "Looking for support with anxiety management.",
-      preferredLanguage: "en",
     },
   });
 
@@ -61,7 +62,6 @@ async function seed() {
     create: {
       userId: therapistUser.id,
       bio: "Clinical psychologist specializing in anxiety and depression.",
-      preferredLanguage: "en",
     },
   });
 
@@ -120,7 +120,6 @@ async function seed() {
     create: {
       userId: kandjiiUser.id,
       bio: "Specialist in anxiety and corporate burnout.",
-      preferredLanguage: "en",
     },
   });
 
@@ -143,7 +142,6 @@ async function seed() {
     create: {
       userId: namupalaUser.id,
       bio: "Trauma and family therapy specialist.",
-      preferredLanguage: "en",
     },
   });
 
@@ -166,7 +164,6 @@ async function seed() {
     create: {
       userId: hengariUser.id,
       bio: "Adolescent psychology specialist.",
-      preferredLanguage: "en",
     },
   });
 
@@ -189,7 +186,6 @@ async function seed() {
     create: {
       userId: mwilimaUser.id,
       bio: "Grief and loss counseling.",
-      preferredLanguage: "en",
     },
   });
 
@@ -212,7 +208,6 @@ async function seed() {
     create: {
       userId: ndlovuUser.id,
       bio: "Couples and relationship therapy.",
-      preferredLanguage: "en",
     },
   });
 
@@ -309,7 +304,7 @@ async function seed() {
     },
   ];
 
-  const createdTherapists = [];
+  const createdTherapists: any[] = [];
   for (const t of allTherapists) {
     const therapist = await db.therapistProfile.create({ data: t });
     createdTherapists.push(therapist);
@@ -335,7 +330,7 @@ async function seed() {
   console.log("✓ Verification queue seeded");
 
   // ─── Create Demo Sessions ───
-  await db.session.createMany({
+  await db.therapySession.createMany({
     data: [
       {
         clientId: clientUser.id,

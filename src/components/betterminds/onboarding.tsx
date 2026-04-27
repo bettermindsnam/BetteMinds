@@ -27,8 +27,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { namibianBanks } from "./data";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 // ─── Step Counter ───
 function StepCounter({ current, total, theme = "sage" }: { current: number; total: number; theme?: "sage" | "terra" | "ink" }) {
@@ -71,10 +73,16 @@ function RoleSelection() {
   const { setActiveRole, setPhase, setOnboardingStep } = useAppStore();
   const router = useRouter();
 
+  const { data: session } = authClient.useSession();
   const handleSelect = (role: UserRole) => {
     setActiveRole(role);
-    setPhase("onboarding");
-    setOnboardingStep(2);
+    if (!session) {
+      setPhase("account-creation");
+      setOnboardingStep(1); // Account creation is conceptually step 1.5/2
+    } else {
+      setPhase("onboarding");
+      setOnboardingStep(2);
+    }
   };
 
   return (
@@ -138,6 +146,128 @@ function RoleSelection() {
           </div>
           <ChevronRight className="w-5 h-5 text-ink opacity-0 group-hover:opacity-100 transition-opacity" strokeWidth={1.5} />
         </button>
+      </div>
+    </motion.div>
+  );
+}
+
+// ─── Account Creation (New Step) ───
+function AccountCreation({ onComplete, role }: { onComplete: () => void; role: UserRole }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [loading, setLoading] = useState(false);
+  const themeColor = role === "therapist" ? "terra" : role === "superadmin" ? "ink" : "sage";
+
+  const handleEmailSignUp = async () => {
+    setLoading(true);
+    const { data, error } = await authClient.signUp.email({
+      email,
+      password,
+      name,
+      callbackURL: window.location.origin + "/onboarding",
+    });
+
+    setLoading(false);
+    if (error) {
+      toast.error(error.message || "Failed to create account");
+    } else {
+      toast.success("Account created successfully. Please verify your email.");
+      onComplete();
+    }
+  };
+
+  const handleSocialSignIn = async (provider: "google" | "github") => {
+    await authClient.signIn.social({
+      provider,
+      callbackURL: window.location.origin + "/onboarding",
+    });
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex flex-col items-center max-w-md w-full text-center"
+    >
+      <h2 className="font-display text-4xl font-semibold mb-6">
+        Create your <span className={`text-${themeColor}`}>account.</span>
+      </h2>
+      <p className="text-ink/50 font-light mb-8">Secure your space on BetterMinds.</p>
+
+      <div className="w-full space-y-4 text-left">
+        <div className="space-y-2">
+          <label className={`text-[10px] uppercase tracking-widest font-bold text-${themeColor}`}>Full Name</label>
+          <Input
+            placeholder="John Doe"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="rounded-xl border-ink/10 h-12"
+          />
+        </div>
+        <div className="space-y-2">
+          <label className={`text-[10px] uppercase tracking-widest font-bold text-${themeColor}`}>Email Address</label>
+          <Input
+            type="email"
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="rounded-xl border-ink/10 h-12"
+          />
+        </div>
+        <div className="space-y-2">
+          <label className={`text-[10px] uppercase tracking-widest font-bold text-${themeColor}`}>Password</label>
+          <Input
+            type="password"
+            placeholder="Min 8 characters"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="rounded-xl border-ink/10 h-12"
+          />
+        </div>
+
+        <Button
+          onClick={handleEmailSignUp}
+          disabled={loading || !email || !password || !name}
+          className={`w-full bg-${themeColor} hover:opacity-90 text-cream h-14 rounded-full font-medium mt-4`}
+        >
+          {loading ? "Creating Account..." : "Create Account"}
+        </Button>
+
+        <div className="relative py-4">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-ink/5" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-cream px-2 text-ink/30 font-bold tracking-widest">Or continue with</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Button
+            variant="outline"
+            onClick={() => handleSocialSignIn("google")}
+            className="rounded-xl border-ink/10 h-12 flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24">
+              <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+              <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+              <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
+              <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+            </svg>
+            Google
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => handleSocialSignIn("github")}
+            className="rounded-xl border-ink/10 h-12 flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24">
+              <path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+            </svg>
+            GitHub
+          </Button>
+        </div>
       </div>
     </motion.div>
   );
@@ -508,11 +638,25 @@ function ClientOnboarding() {
               Take a deep breath. We&apos;re glad you&apos;re here.
             </p>
             <Button
-              onClick={() => {
-                setDemoSession("client");
-                setOnboardingComplete(true);
-                setPhase("portal");
-                router.push(getRolePath("client"));
+              onClick={async () => {
+                try {
+                  const res = await fetch("/api/onboarding", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      role: "client",
+                      metadata: {
+                        concerns: selectedConcerns,
+                        languages: selectedLangs,
+                      },
+                    }),
+                  });
+                  if (!res.ok) throw new Error("Failed to save profile");
+                  setOnboardingComplete(true);
+                  setPhase("portal");
+                  router.push(getRolePath("client"));
+                } catch (err) {
+                  toast.error("Failed to complete onboarding. Please try again.");
+                }
               }}
               className="w-full bg-sage hover:bg-sage-dark text-cream py-4 rounded-full font-medium shadow-lg shadow-sage/10"
             >
@@ -1042,7 +1186,31 @@ function TherapistOnboarding() {
             </div>
 
             <Button
-              onClick={() => setOnboardingStep(8)}
+              onClick={async () => {
+                try {
+                  const res = await fetch("/api/onboarding", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      role: "therapist",
+                      metadata: {
+                        hpcna: hpcnaInput,
+                        specialty: specialtyInput,
+                        title: titleInput,
+                        rate: rateInput,
+                        languages: selectedLangs,
+                        bankName: bankInput,
+                        accountNumber: accountInput,
+                        branchCode: branchInput,
+                        accountHolder: holderInput,
+                      },
+                    }),
+                  });
+                  if (!res.ok) throw new Error("Failed to submit");
+                  setOnboardingStep(8);
+                } catch (err) {
+                  toast.error("Failed to submit application.");
+                }
+              }}
               disabled={!ndpaConsent}
               className="w-full bg-terra hover:bg-terra-dark text-cream py-4 rounded-full font-medium mt-6 disabled:opacity-40"
             >
@@ -1092,7 +1260,6 @@ function TherapistOnboarding() {
 
             <Button
               onClick={() => {
-                setDemoSession("therapist");
                 setOnboardingComplete(true);
                 setPhase("portal");
                 router.push(getRolePath("therapist"));
@@ -1376,12 +1543,22 @@ function AdminOnboarding() {
 // ─── Main Onboarding Controller ───
 export function OnboardingFlow() {
   const { activeRole, onboardingStep, setOnboardingStep, phase, setPhase } = useAppStore();
+  const { data: session, isPending } = authClient.useSession();
 
-  const totalSteps = activeRole === "superadmin" ? 5 : activeRole === "therapist" ? 8 : 6;
+  const totalSteps = activeRole === "superadmin" ? 6 : activeRole === "therapist" ? 9 : 7;
+
+  useEffect(() => {
+    if (!isPending && session && phase === "account-creation") {
+      setPhase("onboarding");
+      setOnboardingStep(2);
+    }
+  }, [session, isPending, phase, setPhase, setOnboardingStep]);
 
   const handleBack = () => {
     if (onboardingStep > 2) {
       setOnboardingStep(onboardingStep - 1);
+    } else if (onboardingStep === 2) {
+      setPhase("role-select");
     } else {
       setPhase("role-select");
     }
@@ -1390,36 +1567,24 @@ export function OnboardingFlow() {
   // Determine theme color based on role
   const themeColor = activeRole === "therapist" ? "terra" : activeRole === "superadmin" ? "ink" : "sage";
 
+  if (isPending) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-cream">
+        <Logo size="lg" theme="sage" showWordmark={false} />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-cream">
       {/* Header */}
       <header className="p-6 md:p-10 flex justify-between items-center bg-cream/50 backdrop-blur-sm sticky top-0 z-50">
         <Logo size="sm" theme={themeColor} />
         <div className="flex items-center gap-6">
-          {phase === "onboarding" && (
+          {(phase === "onboarding" || phase === "account-creation") && (
             <>
               <BackButton onClick={handleBack} />
               <StepCounter current={onboardingStep - 1} total={totalSteps - 1} theme={themeColor as "sage" | "terra" | "ink"} />
-              {phase === "onboarding" && (
-                <span className="text-[9px] text-ink/20 font-light hidden md:block ml-4">
-                  {activeRole === "client" && onboardingStep === 2 && "Select your concerns"}
-                  {activeRole === "client" && onboardingStep === 3 && "Choose languages"}
-                  {activeRole === "client" && onboardingStep === 4 && "Optional profile picture"}
-                  {activeRole === "client" && onboardingStep === 5 && "Payment information"}
-                  {activeRole === "client" && onboardingStep === 6 && "Privacy & safety"}
-                  {activeRole === "therapist" && onboardingStep === 2 && "HPCNA credentials"}
-                  {activeRole === "therapist" && onboardingStep === 3 && "Certificate upload"}
-                  {activeRole === "therapist" && onboardingStep === 4 && "Portrait photo"}
-                  {activeRole === "therapist" && onboardingStep === 5 && "Languages"}
-                  {activeRole === "therapist" && onboardingStep === 6 && "Payout settings"}
-                  {activeRole === "therapist" && onboardingStep === 7 && "Review & submit"}
-                  {activeRole === "therapist" && onboardingStep === 8 && "Application status"}
-                  {activeRole === "superadmin" && onboardingStep === 2 && "Authentication"}
-                  {activeRole === "superadmin" && onboardingStep === 3 && "System overview"}
-                  {activeRole === "superadmin" && onboardingStep === 4 && "Data compliance"}
-                  {activeRole === "superadmin" && onboardingStep === 5 && "Dashboard access"}
-                </span>
-              )}
             </>
           )}
         </div>
@@ -1429,6 +1594,16 @@ export function OnboardingFlow() {
       <main className="flex-1 flex flex-col items-center justify-center px-6 pb-20">
         <AnimatePresence mode="wait">
           {phase === "role-select" && <RoleSelection key="role-select" />}
+          {phase === "account-creation" && (
+            <AccountCreation
+              key="account-creation"
+              role={activeRole}
+              onComplete={() => {
+                setPhase("onboarding");
+                setOnboardingStep(2);
+              }}
+            />
+          )}
           {phase === "onboarding" && activeRole === "client" && (
             <ClientOnboarding key="client-onboarding" />
           )}

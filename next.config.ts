@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Vercel handles output automatically — no standalone needed
+  output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
   images: {

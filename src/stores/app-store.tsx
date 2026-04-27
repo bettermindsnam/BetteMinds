@@ -27,7 +27,7 @@ export type ViewId =
   | "earnings";
 
 export type UserRole = "client" | "therapist" | "superadmin" | null;
-export type OnboardingPhase = "role-select" | "onboarding" | "portal";
+export type OnboardingPhase = "role-select" | "account-creation" | "onboarding" | "portal";
 
 interface AppStateValues {
   phase: OnboardingPhase;
