@@ -1,4 +1,4 @@
-// Gemsweb Digital Tri-Portal Schema
+// BetterMinds Tri-Portal Schema
 // The "E-Office Bridge" — Financial Infrastructure for Namibian Mental Health
 // Compliance: Namibia Data Protection Act 2020
 
@@ -136,7 +136,7 @@ model Transaction {
   // EFT details
   referenceId     String   @unique // e.g. "gd-10293"
   amount          Int      // in NAD cents (e.g. 85000 = N$850.00)
-  serviceFee      Int      // Gemsweb Digital service fee in NAD cents
+  serviceFee      Int      // BetterMinds service fee in NAD cents
   therapistPayout Int      // Amount owed to therapist in NAD cents
   // EFT verification
   eftStatus       String   @default("pending") // pending | verified | failed

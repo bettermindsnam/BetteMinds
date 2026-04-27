@@ -1,4 +1,4 @@
-// Gemsweb Digital Video Call Utilities
+// BetterMinds video call utilities
 // Supports Google Meet and Zoom with graceful dev fallbacks
 // Ready for real API integration when credentials are added
 

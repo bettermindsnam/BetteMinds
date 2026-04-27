@@ -1,34 +1,38 @@
-# BetterMinds Digital Platform
+# BetterMinds
 
-A living guide for mental health care in Namibia.
+BetterMinds is a mental health platform for Namibia.
 
-## Tech Stack
-- **Framework**: Next.js 15 (App Router)
-- **Styling**: Tailwind CSS v4 + Shadcn UI
-- **Authentication**: Better Auth (Google & GitHub OAuth)
-- **Database**: Prisma + Supabase (PostgreSQL)
-- **APIs**: Google Calendar API (for Google Meet integration)
-- **Compliance**: Namibia Data Protection Act 2020
+## Stack
+- Next.js 15
+- Tailwind CSS v4
+- shadcn/ui
+- Better Auth
+- Prisma
+- Supabase PostgreSQL
 
-## Core Brand Colors
-- **Sage** (#466838): Primary · Calm Authority
-- **Cream** (#faf5e9): Surface · Safety
-- **Terra** (#a05f3c): Accent · Warmth
-- **Ink** (#1a1a17): Text · Grounded
+## Main Areas
+- Client portal
+- Therapist workspace
+- Admin console
+- EFT payment flow
+- Emergency support
 
-## Development
-1. Clone the repository.
-2. Run `bun install`.
-3. Set up your `.env` file (see `.env.example`).
+## Brand Colors
+- Sage `#466838` - primary
+- Cream `#faf5e9` - surface
+- Terra `#a05f3c` - accent
+- Ink `#1a1a17` - text
+
+## Run Locally
+1. Install dependencies with `bun install`.
+2. Copy `.env.example` to `.env`.
+3. Add your local environment values.
 4. Run `npx prisma generate`.
-5. Run `bun dev`.
+5. Start the app with `bun dev`.
 
-## Features
-- **Client Portal**: Personalized therapy experience.
-- **Therapist Workspace**: E-Office for managing sessions and payouts.
-- **SuperAdmin Console**: Oversight and verification queue.
-- **EFT Bridge**: Secure Namibian payment tracking.
-- **Emergency Support**: Direct WhatsApp integration for crises.
+## Security
+- Never commit real secrets.
+- Keep OAuth keys in `.env` only.
+- Follow the Namibia Data Protection Act 2020 requirements.
 
----
-Designed and Maintained by **GemsWeb Digital**.
+Designed and maintained by **GemsWeb Digital**.

@@ -1,12 +1,12 @@
-# Gemsweb Digital Brand System
+# BetterMinds Brand System
 
-How Gemsweb Digital looks, sounds, and feels.
+How BetterMinds looks, sounds, and feels.
 
-A living guide for designers, journalists, and partners. These are the commitments that make our brand recognisable, trustworthy, and genuinely Namibian.
+A practical guide for designers, writers, and partners. These are the choices that make the brand feel calm, trustworthy, and clearly rooted in Namibia.
 
 ---
 
-## 01 · Logotype
+## 01 - Logotype
 
 **The mark**
 
@@ -16,26 +16,26 @@ Never stretch, rotate, or apply effects.
 
 ---
 
-## 02 · Colour
+## 02 - Colour
 
 Four colours. Deliberately few.
 
 | Colour | Hex | Role |
 |--------|-----|------|
-| Sage | #466838 | Primary · calm authority |
-| Cream | #faf5e9 | Surface · safety |
-| Terra | #a05f3c | Accent · warmth |
-| Ink | #1a1a17 | Text · grounded |
+| Sage | #466838 | Primary - calm authority |
+| Cream | #faf5e9 | Surface - safety |
+| Terra | #a05f3c | Accent - warmth |
+| Ink | #1a1a17 | Text - grounded |
 
-Sage carries trust. Terra never covers large areas — it's the underline, not the paragraph. Cream is the floor.
+Sage carries trust. Terra should stay an accent, not a full background. Cream is the floor.
 
 ---
 
-## 03 · Typography
+## 03 - Typography
 
 Two families, one conversation.
 
-### Fraunces · Display
+### Fraunces - Display
 
 Therapy that meets you where you are.
 
@@ -44,9 +44,9 @@ Therapy that meets you where you are.
 - Italic
 - Optical size: auto
 
-### Jost · Body
+### Jost - Body
 
-The quiet side of getting better. For how Namibians actually live, work, and heal. Every line of copy earns its place.
+The quiet side of getting better. The copy should feel human, clear, and earned.
 
 - 300 Light
 - 400 Regular
@@ -56,32 +56,28 @@ The quiet side of getting better. For how Namibians actually live, work, and hea
 
 ---
 
-## 04 · Voice
+## 04 - Voice
 
 Plain, unhurried, honest.
 
 ### Plain
-One clear idea per sentence. No jargon. If a word needs a dictionary, use a smaller one.
+One clear idea per sentence. Avoid jargon.
 
 ### Unhurried
-We never push. Space, pace, and breath are design elements. So is silence.
+We never push. Space, pace, and breath are part of the product.
 
 ### Honest
-We tell users what we're doing and what we're not. 'Sandbox mode', 'Draft under review' — always visible.
+We tell users what is happening and what is not. States like "Sandbox mode" or "Draft under review" should stay visible.
 
 ### On voice
 > "Your session is booked. Dr. Shikongo will confirm within 24 hours."
 
-Plain, specific, honest about timing.
-
 ### Off voice
 > "Your therapeutic journey has been successfully initiated."
 
-Jargon. Vague. Too many syllables.
-
 ---
 
-## 05 · Spacing & Radii
+## 05 - Spacing and Radii
 
 A small, reliable scale.
 
@@ -101,39 +97,33 @@ A small, reliable scale.
 
 ---
 
-## 06 · Photography & Icons
+## 06 - Photography and Icons
 
 People, not stock.
 
 ### Do
-- Therapist-uploaded portraits, natural light
-- Initials monograms when no photo exists
-- Lucide line icons, 1.5px stroke
+- Use therapist-uploaded portraits in natural light.
+- Use initials monograms when no photo exists.
+- Use Lucide line icons with a 1.5px stroke.
 
 ### Don't
-- Stock imagery that implies identity we don't know
-- Filled, heavy icons
-- Illustrated characters as stand-ins for real users
+- Use stock imagery that suggests identity we do not know.
+- Use filled or heavy icons.
+- Use illustrated characters as stand-ins for real users.
 
 ---
 
-## 07 · Don'ts
+## 07 - Don'ts
 
-Lines we never cross.
+Lines we do not cross.
 
-**Never** — Stretching the logo, adding drop shadows, or placing it on busy imagery.
-
-**Never** — Using sage-500 for body copy or ink on sage-800 (fails WCAG AA).
-
-**Never** — Stacking more than two type families or weights on a single screen.
-
-**Never** — Using stock photos of people on therapist pages — ever.
-
-**Never** — Claiming end-to-end encryption, HIPAA, or GDPR. We say Namibia Data Protection Act 2020.
-
-**Never** — Using terra as a large background — it is the underline, not the paragraph.
+- Never stretch the logo, add drop shadows, or place it on busy imagery.
+- Never use sage-500 for body copy or ink on sage-800.
+- Never stack more than two type families or weights on one screen.
+- Never use stock photos of people on therapist pages.
+- Never claim HIPAA or GDPR coverage when the correct reference is the Namibia Data Protection Act 2020.
+- Never use terra as a large background.
 
 ---
 
-Gemsweb Digital brand system — designed and maintained by GemsWeb Digital.
-
+BetterMinds brand system - designed and maintained by GemsWeb Digital.

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Gemsweb Digital Brand Logo
+ * BetterMinds brand logo
  * The mark: sage circle with inner cream dot
  * Clear space: height of inner dot on every side
  * Minimum size: 24px on screen

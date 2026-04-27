@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 
 async function seed() {
-  console.log("🌱 Seeding Gemsweb Digital Tri-Portal...\n");
+  console.log("Seeding BetterMinds tri-portal...\n");
 
   // ─── Create Users ───
   const clientUser = await db.user.upsert({
@@ -360,7 +360,7 @@ async function seed() {
   });
   console.log("✓ Sessions seeded");
 
-  console.log("\n🎉 Gemsweb Digital Tri-Portal seed complete!");
+  console.log("\nBetterMinds seed complete!");
 }
 
 seed().catch((e) => {

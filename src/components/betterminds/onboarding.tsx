@@ -1516,7 +1516,7 @@ function AdminOnboarding() {
                 </div>
                 <div className="flex-1 text-left">
                   <p className="text-sm font-semibold">All systems operational</p>
-                  <p className="text-[10px] text-ink/40 font-light">NDPA 2020 compliant • Last check: 2 min ago</p>
+                  <p className="text-[10px] text-ink/40 font-light">NDPA 2020 compliant - Last check: 2 min ago</p>
                 </div>
                 <span className="bg-sage/10 text-sage text-[9px] font-bold uppercase px-2.5 py-1 rounded-full">OK</span>
               </div>
@@ -1619,7 +1619,7 @@ export function OnboardingFlow() {
       {/* Footer */}
       <footer className="p-10 text-center border-t border-sage/5">
         <p className="text-[10px] font-bold uppercase tracking-widest text-ink/20">
-          © 2026 BetterMinds Namibia • Designed by GemsWeb Digital
+          Copyright 2026 BetterMinds Namibia - Designed by GemsWeb Digital
         </p>
       </footer>
     </div>

@@ -1,4 +1,4 @@
-// Gemsweb Digital Video Call Server Utilities
+// BetterMinds video call server utilities
 // Server-only functions using Node-internal libraries and Google APIs
 
 import { google } from 'googleapis';
